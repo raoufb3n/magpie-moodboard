@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "mobbin": {
+      "type": "http",
+      "url": "https://api.mobbin.com/mcp"
+    },
+    "refero": {
+      "type": "http",
+      "url": "https://api.refero.design/mcp"
+    },
+    "lazyweb": {
+      "type": "http",
+      "url": "https://www.lazyweb.com/mcp"
+    },
+    "awwwards": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "awwwards-mcp@1.22.1"]
+    }
+  }
+}

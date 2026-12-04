@@ -1,0 +1,37 @@
+{
+  "name": "magpie",
+  "version": "0.3.0",
+  "description": "Brief-to-moodboard for design work. Pulls real references through your own Mobbin, Refero, Lazyweb and Awwwards MCP connections, curates them with a 'what to borrow' note on each, extracts palette/type/density into DESIGN.md + tokens, and exports a local HTML board or an editable Figma board.",
+  "author": {
+    "name": "Abderraouf Benbellat",
+    "url": "https://www.raouf.design/"
+  },
+  "license": "MIT",
+  "keywords": [
+    "awwwards",
+    "design",
+    "design-md",
+    "figma",
+    "inspiration",
+    "lazyweb",
+    "magpie",
+    "mobbin",
+    "moodboard",
+    "refero",
+    "ui",
+    "ux"
+  ],
+  "homepage": "https://github.com/raoufb3n/magpie-moodboard",
+  "repository": "https://github.com/raoufb3n/magpie-moodboard",
+  "icon": ".claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://github.com/raoufb3n/magpie-moodboard#privacy-and-data-flow",
+  "network": {
+    "hosts": [
+      "api.mobbin.com",
+      "api.refero.design",
+      "www.lazyweb.com",
+      "www.awwwards.com",
+      "registry.npmjs.org"
+    ]
+  }
+}

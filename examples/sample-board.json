@@ -1,0 +1,77 @@
+{
+  "title": "Sample: ride-hailing refresh",
+  "slug": "sample-ride-hailing",
+  "brief": "Sample data used to test the renderer. Not real references.",
+  "platform": "ios",
+  "created": "2026-12-02",
+  "sparse_coverage": true,
+  "direction": {
+    "thesis": "Map-first, high-contrast surfaces with one confident accent and generous tap targets.",
+    "keywords": [
+      "map-first",
+      "confident",
+      "high-contrast"
+    ],
+    "avoid": [
+      "Heavy gradients",
+      "Tiny tap targets"
+    ]
+  },
+  "palette": [
+    {
+      "role": "background",
+      "hex": "#0E0E11"
+    },
+    {
+      "role": "surface",
+      "hex": "#17171C"
+    },
+    {
+      "role": "text",
+      "hex": "#F2F2F4"
+    },
+    {
+      "role": "primary",
+      "hex": "#5B3DF5",
+      "approximate": true
+    }
+  ],
+  "typography": {
+    "heading": "Geometric sans, semibold, tight tracking",
+    "body": "Humanist sans 16/24",
+    "scale": "12 14 16 20 24 32"
+  },
+  "cues": {
+    "density": "medium",
+    "radius": "12-16px",
+    "spacing": "8pt grid"
+  },
+  "patterns": [
+    "Bottom sheet holds destination search above the fold"
+  ],
+  "sections": [
+    {
+      "name": "Booking",
+      "why": "Core loop of the product.",
+      "items": [
+        {
+          "id": "demo-1",
+          "source": "mobbin",
+          "type": "screen",
+          "title": "Demo tile with <script>alert(1)</script> in title",
+          "take": "Bottom sheet keeps search above the fold.",
+          "caption": "Escaping test.",
+          "source_url": "https://example.com/a"
+        },
+        {
+          "id": "demo-2",
+          "source": "refero",
+          "type": "style",
+          "title": "Style-only tile",
+          "take": "Calm palette.",
+          "source_url": "javascript:alert(1)"
+        }
+      ]
+    }
+  ]
+}

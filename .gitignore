@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# Generated boards embed third-party screenshots: never commit them
+/moodboard/
+
+# Local state and editor settings
+.moodboard/
+.claude/settings.local.json
+_to_delete/
