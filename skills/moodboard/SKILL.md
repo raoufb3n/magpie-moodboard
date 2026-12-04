@@ -1,7 +1,7 @@
 ---
 name: moodboard
 argument-hint: <project type or path to brief/PRD> [--platform web|ios] [--count 16] [--figma]
-allowed-tools: Bash(python3 *sources_config.py *)
+allowed-tools: Bash(python3 *sources_config.py*)
 description: Build a design moodboard from a project brief. Use when the user asks for a moodboard, references, inspiration, "what should this app/page look like", or gives a project type or PRD and wants real UI references. Pulls real screens, flows, sections and styles from the user's own Mobbin, Refero, Lazyweb and Awwwards MCP connections, curates them, extracts palette/type/density into DESIGN.md + tokens, and writes a local HTML board (optionally an editable Figma board).
 ---
 

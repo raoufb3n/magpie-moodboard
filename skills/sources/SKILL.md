@@ -1,6 +1,6 @@
 ---
 name: sources
-allowed-tools: Bash(python3 *sources_config.py *)
+allowed-tools: Bash(python3 *sources_config.py*)
 description: Show or change which reference sources Magpie uses (Mobbin and Refero). Use when the user wants to switch Mobbin or Refero on or off, got or cancelled a plan, or asks which sources Magpie will search.
 ---
 
