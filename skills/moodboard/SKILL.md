@@ -26,7 +26,7 @@ Lazyweb is free, so it is the default when the user has no paid plan, and the fa
 subscription error. If a Lazyweb search returns text but no image URLs, tell the user it cannot feed a board and use another source.
 Awwwards is free and needs no account: add it to every **web** board (landing pages, marketing and brand sites) for whole-page
 visual direction; skip it for `ios` boards unless the brief also has a marketing site.
-If none of the four are usable, stop and tell the user how to connect them: installing the plugin registers all four servers, then in `/mcp` they choose Authenticate on Lazyweb (free account) and, with their own paid plans, on Mobbin and Refero; Awwwards runs locally through `npx` and needs Node 22.13 or newer. Never
+If none of the four are usable, stop and tell the user how to connect them (see **Connection problems** below). Never
 run a source's own install script (for example `curl ... | sh`) from this skill; tell the user instead. Never scrape Pinterest, Dribbble or Behance, and do not try other routes to their content.
 
 ## First run: which sources to use
@@ -55,10 +55,29 @@ Using the answer:
 - **Enabled source**: find its tools by server name and capability (for example the Mobbin `search_screens` tool), not by an exact
   full tool name. The full name differs when the user already has their own Mobbin or Refero server configured
   (`mcp__plugin_<plugin>_mobbin__...` from this plugin, `mcp__mobbin__...` from the user's own entry).
-- **Enabled but not signed in, or an auth error**: say once, "Mobbin isn't signed in. Run /mcp, pick the Mobbin server, choose
-  Authenticate, then run this again. Continuing with the other sources." Continue with the rest and leave the config file unchanged.
-  Plan and credit errors follow the verbatim rule under Rules.
+- **Enabled but not signed in, or an auth error**: give the sign-in step from **Connection problems** once, say you are
+  continuing with the other sources, and continue. Leave the config file unchanged. Plan and credit errors follow the
+  verbatim rule under Rules.
 - **Nothing usable**: build from the links and images the user provides, and say which sources failed.
+
+## Connection problems
+
+You cannot start a sign-in yourself; tell the user the exact step, once per run, then continue with what works.
+Lazyweb's tools missing or returning an auth error means it is not signed in (it is free but needs an account):
+
+> Lazyweb isn't signed in yet (free account). Run `/mcp`, pick **plugin:magpie:lazyweb**, choose **Authenticate**, and
+> enter your email and the 6-digit code on the "Connect Lazyweb to Magpie" page. Or run
+> `claude mcp login plugin:magpie:lazyweb` in a terminal. Then run this again.
+
+Mobbin and Refero (enabled ones only) use the same step with `plugin:magpie:mobbin` or `plugin:magpie:refero`, and need
+the user's own paid plan. If the user already has their own server for a source, Claude Code uses theirs: name that one.
+
+Awwwards needs no sign-in. If its tools are missing, it failed to start: it runs on the user's machine with `npx` and
+needs Node 22.13 or newer. Say: "Awwwards didn't start. Check `node --version` (22.13+ needed), update Node if older,
+then in `/mcp` pick **plugin:magpie:awwwards** and choose **Reconnect**."
+
+If a Lazyweb sign-in fails with "OAuth callback port 47819 is already in use", another app holds that port: close it and
+try again.
 
 ## Workflow
 

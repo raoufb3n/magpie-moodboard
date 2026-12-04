@@ -27,12 +27,35 @@ Installing registers all four MCP servers for you; there is nothing to edit. On 
 sources you want (see below). Needs a recent Claude Code (the one-step form
 `/plugin install magpie --marketplace raoufb3n/magpie-moodboard` needs v2.1.275 or later) and Node 22.13+ for the Awwwards source.
 
+## Sign in to Lazyweb (one time, free)
+
+Lazyweb is free but needs an account. Right after installing, do one of these:
+
+- In Claude Code, run `/mcp`, pick **plugin:magpie:lazyweb**, and choose **Authenticate**.
+- Or, in a terminal:
+  ```bash
+  claude mcp login plugin:magpie:lazyweb
+  ```
+
+Your browser opens a page that says **Connect Lazyweb to Magpie**. Enter your email, then the 6-digit code Lazyweb
+sends you. `/mcp` then shows Lazyweb as connected.
+
+Awwwards needs no sign-in: it runs on your machine through `npx`. If `/mcp` shows **plugin:magpie:awwwards** as failed,
+check `node --version` (22.13 or newer is needed), update Node, then choose **Reconnect** in `/mcp`.
+
+### If sign-in fails
+- **"OAuth callback port 47819 is already in use"**: another app holds that port. Close it and try again.
+- **"Couldn't verify this connector"** on the Lazyweb page: you are on an older Magpie. Run
+  `claude plugin update magpie@magpie-plugins`, restart Claude Code and sign in again.
+- **Still stuck**: run `claude mcp get plugin:magpie:lazyweb` and include its output when you open an issue.
+
 ## First run: choose your sources
 
 The first time you run it, Magpie asks one question: do you have a paid Mobbin and/or Refero plan you want to use?
 
-- **Yes** - pick which. Magpie tells you to sign in through `/mcp` (choose the server, then Authenticate) and
-  carries on with the other sources until you do.
+- **Yes** - pick which, then sign in the same way as Lazyweb: `/mcp` → **plugin:magpie:mobbin** or
+  **plugin:magpie:refero** → **Authenticate** (or `claude mcp login plugin:magpie:mobbin`). Magpie carries on with the
+  other sources until you do.
 - **Neither** - Magpie builds the board from the free sources and never mentions Mobbin or Refero again.
 
 The answer is saved once. Change it any time with `/magpie:sources`.
@@ -52,8 +75,11 @@ sign in to Mobbin or Refero, `/mcp` lists them as needing sign-in and Claude Cod
 That is harmless. To switch one off completely, turn it off in `/mcp`, or add a deny rule such as
 `mcp__plugin_magpie_mobbin` to `~/.claude/settings.json`.
 
-If you already have your own Mobbin or Refero MCP server configured, Claude Code connects to yours instead of the
+If you already have your own Mobbin, Refero or Lazyweb MCP server configured, Claude Code connects to yours instead of the
 plugin's copy, and moodboard finds the tools by name and capability either way.
+
+Magpie's Lazyweb entry names a registered OAuth app ("Magpie", a public client with no secret) and a fixed callback port,
+47819. Lazyweb currently rejects Claude Code's default sign-in for MCP servers, and this gets around it.
 
 ## What you get (in `./moodboard/<slug>/`)
 - `board.html` - one private, self-contained, interactive board (images embedded, source links on every tile): themed from the board's own palette, click-to-copy colours, search and source filters, save favourites, a detail view with keyboard navigation, and an RTL mirror preview

@@ -10,12 +10,19 @@
     },
     "lazyweb": {
       "type": "http",
-      "url": "https://www.lazyweb.com/mcp"
+      "url": "https://www.lazyweb.com/mcp",
+      "oauth": {
+        "clientId": "mcpres_43E64CS9R35EbFfDs_g6bzzC",
+        "callbackPort": 47819
+      }
     },
     "awwwards": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "awwwards-mcp@1.22.1"]
+      "args": [
+        "-y",
+        "awwwards-mcp@1.22.1"
+      ]
     }
   }
 }

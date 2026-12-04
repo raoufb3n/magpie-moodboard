@@ -20,6 +20,7 @@ Show the current choice and let the user change it.
 4. Save the new values with
    `python3 "${CLAUDE_PLUGIN_ROOT}/skills/moodboard/scripts/sources_config.py" set "${CLAUDE_PLUGIN_DATA}" --mobbin enabled|declined --refero enabled|declined`
    (pass only the sources that change; it keeps every other key and sets `asked` to today).
-5. For a source that was just enabled, explain the one-time sign-in: run `/mcp`, pick that server, choose Authenticate. It needs
+5. For a source that was just enabled, explain the one-time sign-in: run `/mcp`, pick `plugin:magpie:mobbin` or
+   `plugin:magpie:refero`, choose Authenticate (or run `claude mcp login plugin:magpie:<name>` in a terminal). It needs
    the user's own paid plan; this plugin includes no access to it.
 6. For a source that was just declined, confirm it will not be used or mentioned again.
