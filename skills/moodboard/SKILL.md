@@ -1,6 +1,7 @@
 ---
 name: moodboard
 argument-hint: <project type or path to brief/PRD> [--platform web|ios] [--count 16] [--figma]
+allowed-tools: Bash(python3 *sources_config.py *)
 description: Build a design moodboard from a project brief. Use when the user asks for a moodboard, references, inspiration, "what should this app/page look like", or gives a project type or PRD and wants real UI references. Pulls real screens, flows, sections and styles from the user's own Mobbin, Refero, Lazyweb and Awwwards MCP connections, curates them, extracts palette/type/density into DESIGN.md + tokens, and writes a local HTML board (optionally an editable Figma board).
 ---
 
@@ -30,18 +31,23 @@ run a source's own install script (for example `curl ... | sh`) from this skill;
 
 ## First run: which sources to use
 
-The user's source choice lives in `${CLAUDE_PLUGIN_DATA}/config.json`. Read it before anything else with the Read tool;
-a missing file is the normal first-run case. Shape:
+The user's source choice lives in `${CLAUDE_PLUGIN_DATA}/config.json`. Read it before anything else by running:
+`python3 "${CLAUDE_PLUGIN_ROOT}/skills/moodboard/scripts/sources_config.py" get "${CLAUDE_PLUGIN_DATA}"`
+It prints the stored JSON, or `{}` on first run (the normal case). Shape:
 `{"schema":1,"asked":"YYYY-MM-DD","sources":{"mobbin":"enabled|declined","refero":"enabled|declined"}}`.
 Lazyweb and Awwwards need no paid plan, so they are always on and never asked about.
+Always read and save it with this script, never with the Read, Write or Edit tools: Claude Code treats the plugin
+data folder (under `~/.claude/`) as sensitive and refuses or prompts for every direct edit there.
 
-If the file is missing or has no `sources` key, ask once with AskUserQuestion (multi-select):
+If it prints `{}` or has no `sources` key, ask once with AskUserQuestion (multi-select):
 - Question: "moodboard searches free sources (Lazyweb, Awwwards, and any links or images you give me). It can also search Mobbin and Refero, but only with your own paid subscription and a one-time browser sign-in. Which do you want to use?"
 - Options: "Mobbin (I have a paid plan)", "Refero (I have a paid plan)", "Neither, free sources only".
 - Selected sources are saved as `enabled`, the rest as `declined`; "Neither" declines both.
 
-Save the answer with the Write tool (create the folder if needed). If the write fails, carry on for this run and say so in one
-line. If AskUserQuestion is unavailable (a headless run), use the free sources only and do not write the file.
+Save the answer with
+`python3 "${CLAUDE_PLUGIN_ROOT}/skills/moodboard/scripts/sources_config.py" set "${CLAUDE_PLUGIN_DATA}" --mobbin enabled|declined --refero enabled|declined`
+(it creates the folder and keeps any other keys). If it fails, carry on for this run and say so in one
+line. If AskUserQuestion is unavailable (a headless run), use the free sources only and do not save anything.
 Ask once. Ask again only when the user runs `/magpie:sources` or says they got or cancelled a Mobbin or Refero plan.
 
 Using the answer:
@@ -138,11 +144,10 @@ Create `./moodboard/<slug>/` (slug from the project name) and write:
 1. `board.json` following `references/board-schema.md`.
 2. `DESIGN.md` (use the template in `references/board-schema.md`): the design context to hand to code generation.
 3. `tokens.json`: color, type, radius, spacing tokens (schema in the same file).
-4. Images: run `python3 <skill>/scripts/fetch_images.py moodboard/<slug>/board.json` to download each `image_url` into
+4. Images: run `python3 "${CLAUDE_PLUGIN_ROOT}/skills/moodboard/scripts/fetch_images.py" moodboard/<slug>/board.json` to download each `image_url` into
    `assets/` (Mobbin image URLs expire after 30 days, so never link them).
-5. HTML: `python3 <skill>/scripts/render_board.py moodboard/<slug>/board.json moodboard/<slug>/board.html --embed`
+5. HTML: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/moodboard/scripts/render_board.py" moodboard/<slug>/board.json moodboard/<slug>/board.html --embed`
    produces one self-contained private page. Open it and check that images, captions and source links render.
-`<skill>` is this skill's directory (the folder containing this SKILL.md).
 6. Keep boards out of git: make sure `moodboard/.gitignore` exists with the lines `*/assets/` and `*/board.html` (the board embeds third-party screenshots). `DESIGN.md`, `tokens.json` and `board.json` are safe to commit.
 
 ### 6. Optional exports
