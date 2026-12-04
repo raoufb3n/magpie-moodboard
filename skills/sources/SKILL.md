@@ -1,6 +1,6 @@
 ---
 name: sources
-allowed-tools: Bash(python3 *sources_config.py*)
+allowed-tools: Bash(python3 *sources_config.py*), Read(~/.claude/plugins/cache/*/magpie/**)
 description: Show or change which reference sources Magpie uses (Mobbin and Refero). Use when the user wants to switch Mobbin or Refero on or off, got or cancelled a plan, or asks which sources Magpie will search.
 ---
 
@@ -9,7 +9,8 @@ description: Show or change which reference sources Magpie uses (Mobbin and Refe
 Show the current choice and let the user change it.
 
 1. Read the choice with `python3 "${CLAUDE_PLUGIN_ROOT}/skills/moodboard/scripts/sources_config.py" get "${CLAUDE_PLUGIN_DATA}"`.
-   If it prints `{}`, nothing has been chosen yet: say so and ask the question from the first-run section of the `moodboard` skill.
+   If it prints `{}`, nothing has been chosen yet: say so and ask the question from the first-run section of
+   `${CLAUDE_PLUGIN_ROOT}/skills/moodboard/SKILL.md`.
    Never read or write the file with the Read, Write or Edit tools: Claude Code treats the plugin data folder (under `~/.claude/`)
    as sensitive and refuses or prompts for every direct edit there.
 2. Tell the user in one short list what moodboard will use: Lazyweb and Awwwards (always on, free), and Mobbin and Refero as

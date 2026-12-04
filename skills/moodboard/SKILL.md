@@ -1,7 +1,7 @@
 ---
 name: moodboard
 argument-hint: <project type or path to brief/PRD> [--platform web|ios] [--count 16] [--figma]
-allowed-tools: Bash(python3 *sources_config.py*)
+allowed-tools: Bash(python3 *sources_config.py*), Bash(python3 *fetch_images.py*), Bash(python3 *render_board.py*), Read(~/.claude/plugins/cache/*/magpie/**)
 description: Build a design moodboard from a project brief. Use when the user asks for a moodboard, references, inspiration, "what should this app/page look like", or gives a project type or PRD and wants real UI references. Pulls real screens, flows, sections and styles from the user's own Mobbin, Refero, Lazyweb and Awwwards MCP connections, curates them, extracts palette/type/density into DESIGN.md + tokens, and writes a local HTML board (optionally an editable Figma board).
 ---
 
@@ -69,7 +69,7 @@ market (flag RTL/Arabic if relevant), tone in plain words, desired count (defaul
 If the user gave enough, do not ask: write the assumptions in one line and proceed.
 
 ### 2. Query plan
-Open `references/playbooks.md`, pick the closest project type (or blend two), and adapt its query list to the brief.
+Open `${CLAUDE_PLUGIN_ROOT}/skills/moodboard/references/playbooks.md`, pick the closest project type (or blend two), and adapt its query list to the brief.
 Budget: about 10-16 tool calls per board (Mobbin allows 60 requests/min; Refero MCP has a monthly cap; Lazyweb has daily limits and counts each search inside
 `lazyweb_execute` as a call).
 
@@ -83,6 +83,8 @@ Query rules that matter:
   `hex_colors`, `ux_patterns`, `ui_elements` fields. Use `refero_get_similar_screens` to expand one great hit.
 - **Lazyweb** (tools run inside `lazyweb_execute`; read each schema once with `lazyweb_discover_tools`):
   - `platform` is `mobile`, `desktop` or `all` (map `ios` to `mobile`, `web` to `desktop`). Same one-intent-per-query rule.
+  - `lazyweb_execute` returns your script's return value as JSON text in `content[0].text`, not in `structuredContent`:
+    parse that text.
   - The first search returns an `agentic_search_id`; pass it to every later screen or flow search of the same board.
   - Run all queries of a batch in one `lazyweb_execute` call (max 16 calls, `Promise.all` is fine) and return only
     `companyName`, `similarity`, a short `visionDescription`, `result_ref` and `image_url` per result. Raw responses repeat
@@ -116,7 +118,9 @@ Query rules that matter:
 - Search separately for each screen type. Do not stuff several intents into one query.
 
 ### 3. Curate
-Look at the returned images (do not judge from metadata alone). Keep 12-24 items. Cluster into 3-5 named sections
+Look at the returned images (do not judge from metadata alone). To see them, write the candidates into a draft
+`board.json` and run `fetch_images.py` on it (step 5), then Read the files in `assets/`; never download images with
+`curl`. Delete the asset files of rejected items before rendering. Keep 12-24 items. Cluster into 3-5 named sections
 (for example "Onboarding", "Core dashboard", "Empty and error states", "Visual direction").
 Reject: near-duplicates, low-relevance, dated visuals, anything that only looks good because of marketing polish.
 Each kept item needs:
@@ -162,6 +166,9 @@ Reply with: the board path, the thesis in two sentences, the palette in one line
 open question or risk. Do not re-list every reference.
 
 ## Rules
+
+- **One script per Bash call.** Run each `python3` script as its own command, with no `;`, `&&` or pipes, so the
+  commands this skill pre-approves match. Reference files live in `${CLAUDE_PLUGIN_ROOT}/skills/moodboard/references/`.
 
 - **Personal-use workflow.** Boards are private working files for the user's own project. Keep the source link and the
   app/site name on every tile. Do not publish boards, upload them to public hosting, or bundle third-party images into
