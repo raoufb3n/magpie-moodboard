@@ -5,8 +5,9 @@
   </picture>
 </p>
 
+<p align="center"><a href="https://magpiemoodboard.tech/"><strong>magpiemoodboard.tech</strong></a> · the Magpie Moodboard plugin and skill for Claude Code</p>
 
-Magpie is a Claude Code plugin that turns a project brief into a curated moodboard of real UI references, with a "what to borrow"
+Magpie Moodboard is a Claude Code plugin that turns a project brief into a curated moodboard of real UI references, with a "what to borrow"
 note on every tile. It searches through **your own** Mobbin, Refero, Lazyweb and Awwwards connections, then writes a
 design direction you can hand to code generation. No backend, no hosted content.
 
