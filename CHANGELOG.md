@@ -3,7 +3,7 @@
 All notable changes to Magpie. Versions match `version` in `.claude-plugin/plugin.json`; bump it with every
 release so installed copies update (`claude plugin update magpie@magpie-plugins`).
 
-## Unreleased
+## 0.5.0 - 2026-12-05
 
 ### Added
 - **PNG export.**
