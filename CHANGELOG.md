@@ -3,6 +3,18 @@
 All notable changes to Magpie. Versions match `version` in `.claude-plugin/plugin.json`; bump it with every
 release so installed copies update (`claude plugin update magpie@magpie-plugins`).
 
+## Unreleased
+
+### Added
+- **PNG export.**
+  - Once the HTML board is ready, `/magpie:moodboard` proposes the other formats in one question: a PNG, plus a new or
+    existing Figma file when the Figma MCP is connected. The export question moved here from intake. `--png`,
+    `--no-png`, `--figma`, `--no-figma` or a Figma link decide without asking.
+  - `skills/moodboard/scripts/export_png.py` renders the board as one static poster in the same layout as the Figma
+    board. A Chromium browser already on the machine (Chrome, Edge, Chromium or Brave) captures the whole page in
+    headless mode, driven over its DevTools protocol.
+  - The result is written to `moodboard/<slug>/board.png`, which is ignored by git.
+
 ## 0.4.0 - 2026-12-05
 
 ### Added

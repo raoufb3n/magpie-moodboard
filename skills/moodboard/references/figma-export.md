@@ -81,12 +81,28 @@ say so, keep `board.html` as the deliverable, and offer to retry. Never claim a 
 
 ## PNG of the board
 
-After `board.html` exists, try in order:
+`scripts/export_png.py` turns `board.json` into one PNG of the whole board:
+
 ```bash
-# Chrome or Chromium (macOS path shown)
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu \
-  --hide-scrollbars --window-size=1600,2400 --screenshot=board.png board.html
-# or: chromium --headless --screenshot=board.png --window-size=1600,2400 board.html
-# or: npx playwright screenshot --full-page --viewport-size=1600,1000 board.html board.png
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/moodboard/scripts/export_png.py" moodboard/<slug>/board.json
 ```
-If none is available, tell the user to open `board.html` and use the browser's full-page screenshot.
+
+- **Layout.** A static poster in the same system as the Figma board:
+  - a `00 · Direction` section with the cover, palette, type scale, cues, patterns and avoid;
+  - one section per cluster with numbered cards (image, source and type chips, title, "Borrow" box, caption);
+  - the source site's domain on each card, since a PNG cannot link. The full links stay in `board.html`.
+
+  It is not a screenshot of the interactive page: there is no toolbar and no hover state.
+- **Browser.** Chrome, Edge, Chromium or Brave, already installed, runs headless and is driven over its DevTools
+  protocol on localhost, so the whole page is captured. `MAGPIE_BROWSER=/path/to/browser` picks one. Nothing goes over
+  the network, and images load from `assets/`.
+- **Options.**
+  - `[out.png]` sets the output path; the default is `board.png` next to `board.json`.
+  - `--scale 1..3` sets the scale; the default is 2. It is lowered automatically for tall boards, because browsers
+    cannot capture past about 16,000 pixels.
+  - `--keep-html` keeps the poster's HTML for debugging.
+- **Exit codes.** 0 means done, and the script prints a line of JSON with the size, scale and `brokenImages`. 3 means no
+  browser was found. 1 means the capture failed, and the error is printed.
+
+`board.png` holds third-party screenshots, so it stays out of git (`*/board.png` in `moodboard/.gitignore`) and follows
+the same sharing rules as the board.

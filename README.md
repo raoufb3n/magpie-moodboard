@@ -90,9 +90,10 @@ Magpie's Lazyweb entry names a registered OAuth app ("Magpie", a public client w
 - Optional: an organized Figma board (when the Figma MCP is connected, Magpie asks whether to put it in a new file or a
   new page of an existing one). It has its own canvas layout: a Direction section (cover, palette bound to local variables,
   type, cues, patterns, avoid) and one section per cluster with numbered reference cards, each linking back to its source
-- Optional: a PNG export
+- Optional: `board.png`, one image of the whole board in the same layout as the Figma board, for decks and docs
+  (rendered locally by Chrome, Edge, Chromium or Brave in headless mode)
 
-The plugin writes `moodboard/.gitignore` so `assets/`, `board.html` and temporary Figma upload links stay out of git.
+The plugin writes `moodboard/.gitignore` so `assets/`, `board.html`, `board.png` and temporary Figma upload links stay out of git.
 
 ## Privacy and data flow
 - Searches go to the MCP servers you connected (Mobbin, Refero, Lazyweb, Awwwards) under your own accounts.
@@ -120,11 +121,12 @@ with or endorsed by them. This is not legal advice.
 ```
 python3 skills/moodboard/scripts/render_board.py examples/sample-board.json /tmp/board.html --embed
 python3 skills/moodboard/scripts/figma_board.py plan examples/sample-board.json
+python3 skills/moodboard/scripts/export_png.py examples/sample-board.json /tmp/board.png
 ```
 
 ## Roadmap
 1. Phase 1 (this): Mobbin + Refero + Lazyweb (free fallback) + Awwwards (web sites), HTML board, DESIGN.md/tokens, Figma export recipe
-2. Phase 2: Codex manifest, PNG export script, own-Pinterest-boards import, pattern/trend counts
+2. Phase 2: Codex manifest, own-Pinterest-boards import, pattern/trend counts
 3. Phase 3: Arabic/RTL and MENA pattern pack built from your own captures
 
 MIT licensed.
