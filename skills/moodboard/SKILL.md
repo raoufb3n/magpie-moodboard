@@ -1,7 +1,7 @@
 ---
 name: moodboard
 argument-hint: <project type or path to brief/PRD> [--platform web|ios] [--count 16] [--figma]
-allowed-tools: Bash(python3 *sources_config.py*), Bash(python3 *fetch_images.py*), Bash(python3 *render_board.py*), Read(~/.claude/plugins/cache/*/magpie/**)
+allowed-tools: Bash(python3 *sources_config.py*), Bash(python3 *fetch_images.py*), Bash(python3 *render_board.py*), Bash(claude mcp login plugin:magpie:lazyweb), Bash(claude mcp login lazyweb), Read(~/.claude/plugins/cache/*/magpie/**)
 description: Build a design moodboard from a project brief. Use when the user asks for a moodboard, references, inspiration, "what should this app/page look like", or gives a project type or PRD and wants real UI references. Pulls real screens, flows, sections and styles from the user's own Mobbin, Refero, Lazyweb and Awwwards MCP connections, curates them, extracts palette/type/density into DESIGN.md + tokens, and writes a local HTML board (optionally an editable Figma board).
 ---
 
@@ -60,9 +60,40 @@ Using the answer:
   verbatim rule under Rules.
 - **Nothing usable**: build from the links and images the user provides, and say which sources failed.
 
+## Lazyweb sign-in (right after the sources step)
+
+Do this on every run, right after the sources step: on a first run, as soon as the user has answered the sources
+question; on later runs, right after reading the config. Do it before the intake questions.
+
+1. **Check.** Lazyweb is signed in when a `lazyweb_execute` tool is available from a server named `lazyweb` (look it up
+   with ToolSearch `lazyweb` if tools are deferred). It is not signed in when there is no such tool, when the session
+   lists `plugin:magpie:lazyweb` or `lazyweb` as needing authentication, or when a Lazyweb call returns an auth error.
+   If it is signed in, skip the rest of this section and say nothing about it.
+2. **Ask** once per run with AskUserQuestion (single-select):
+   - Question: "Lazyweb is the main free source for app screens, and it needs a free account. Sign in now? I'll open the Lazyweb sign-in page in your browser: enter your email, then the 6-digit code it sends you."
+   - Options: "Sign in now (opens browser)" and "Skip Lazyweb this time".
+3. **Sign in now**: tell the user in one line that the browser is opening and you are waiting for them to finish.
+   Then run the login as its own Bash command, with a 5-minute timeout (`timeout: 300000`):
+   `claude mcp login plugin:magpie:lazyweb`
+   If the user has their own Lazyweb server (the server needing authentication is named `lazyweb`, not
+   `plugin:magpie:lazyweb`), run `claude mcp login lazyweb` instead. Do not run it with any other name.
+   - **It succeeds**: check again with ToolSearch `lazyweb`. If the tools are there, say "Lazyweb is signed in" and
+     continue. If they are not, the sign-in is saved but this chat has not loaded it yet. Ask with AskUserQuestion:
+     "You're signed in to Lazyweb. To load it into this chat, run `/mcp`, pick **plugin:magpie:lazyweb** and choose
+     **Reconnect**, then pick Done." Options: "Done, reconnected" and "Continue without Lazyweb". On "Done", check
+     once more; if the tools are still missing, say Lazyweb will be there next session and continue without it.
+   - **It fails or times out**: show the error in one line, give the `/mcp` step from **Connection problems** (and the
+     port 47819 note if the error mentions the port), and continue with the other sources.
+4. **Skip Lazyweb this time**: do not call Lazyweb or mention it again in this run, and continue with the other
+   sources. Ask again on the next run while it is still not signed in.
+5. **No AskUserQuestion** (a headless run): do not run the login. Give the Lazyweb message from **Connection problems**
+   once and continue.
+
 ## Connection problems
 
-You cannot start a sign-in yourself; tell the user the exact step, once per run, then continue with what works.
+Lazyweb sign-in is offered as a question first (see **Lazyweb sign-in** above); use the messages below when that
+question cannot be asked, when the user's own sign-in fails, and for the other sources. Tell the user the exact step,
+once per run, then continue with what works.
 Lazyweb's tools missing or returning an auth error means it is not signed in (it is free but needs an account):
 
 > Lazyweb isn't signed in yet (free account). Run `/mcp`, pick **plugin:magpie:lazyweb**, choose **Authenticate**, and

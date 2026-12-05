@@ -29,7 +29,9 @@ sources you want (see below). Needs a recent Claude Code (the one-step form
 
 ## Sign in to Lazyweb (one time, free)
 
-Lazyweb is free but needs an account. Right after installing, do one of these:
+Lazyweb is free but needs an account. If you are not signed in, `/magpie:moodboard` asks right after the sources
+question and, if you say yes, opens the Lazyweb sign-in page in your browser for you. You can also sign in yourself
+right after installing:
 
 - In Claude Code, run `/mcp`, pick **plugin:magpie:lazyweb**, and choose **Authenticate**.
 - Or, in a terminal:
