@@ -1,5 +1,6 @@
 {
   "name": "magpie-moodboard",
+  "displayName": "Magpie Moodboard",
   "version": "0.6.0",
   "description": "Brief-to-moodboard for design work. Pulls real references through your own Mobbin, Refero, Lazyweb and Awwwards MCP connections, curates them with a 'what to borrow' note on each, extracts palette/type/density into DESIGN.md + tokens, and exports a local HTML board, a PNG image or an editable Figma board.",
   "author": {
