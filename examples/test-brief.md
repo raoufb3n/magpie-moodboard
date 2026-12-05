@@ -45,4 +45,4 @@ Trustworthy, warm, calm. Money feels safe, community feels human. Not corporate-
 visual direction. Flag anything where coverage is thin.
 
 ## Run it
-/magpie:moodboard examples/test-brief.md --platform ios --count 16
+/magpie-moodboard:moodboard examples/test-brief.md --platform ios --count 16

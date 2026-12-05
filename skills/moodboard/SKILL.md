@@ -1,7 +1,7 @@
 ---
 name: moodboard
 argument-hint: <project type or path to brief/PRD> [--platform web|ios] [--count 16] [--figma] [--png]
-allowed-tools: Bash(python3 *sources_config.py*), Bash(python3 *fetch_images.py*), Bash(python3 *render_board.py*), Bash(python3 *figma_board.py*), Bash(python3 *export_png.py*), Bash(claude mcp login plugin:magpie:lazyweb), Bash(claude mcp login lazyweb), Read(~/.claude/plugins/cache/*/magpie/**)
+allowed-tools: Bash(python3 *sources_config.py*), Bash(python3 *fetch_images.py*), Bash(python3 *render_board.py*), Bash(python3 *figma_board.py*), Bash(python3 *export_png.py*), Bash(claude mcp login plugin:magpie-moodboard:lazyweb), Bash(claude mcp login lazyweb), Read(~/.claude/plugins/cache/*/magpie-moodboard/**)
 description: Build a design moodboard from a project brief. Use when the user asks for a moodboard, references, inspiration, "what should this app/page look like", or gives a project type or PRD and wants real UI references. Pulls real screens, flows, sections and styles from the user's own Mobbin, Refero, Lazyweb and Awwwards MCP connections, curates them, extracts palette/type/density into DESIGN.md + tokens, and writes a local HTML board (optionally a PNG image and an organized Figma board).
 ---
 
@@ -48,7 +48,7 @@ Save the answer with
 `python3 "${CLAUDE_PLUGIN_ROOT}/skills/moodboard/scripts/sources_config.py" set "${CLAUDE_PLUGIN_DATA}" --mobbin enabled|declined --refero enabled|declined`
 (it creates the folder and keeps any other keys). If it fails, carry on for this run and say so in one
 line. If AskUserQuestion is unavailable (a headless run), use the free sources only and do not save anything.
-Ask once. Ask again only when the user runs `/magpie:sources` or says they got or cancelled a Mobbin or Refero plan.
+Ask once. Ask again only when the user runs `/magpie-moodboard:sources` or says they got or cancelled a Mobbin or Refero plan.
 
 Using the answer:
 - **Declined source**: never call it, mention it or suggest it. A user who answered "Neither" gets a complete board from the free sources.
@@ -67,19 +67,19 @@ question; on later runs, right after reading the config. Do it before the intake
 
 1. **Check.** Lazyweb is signed in when a `lazyweb_execute` tool is available from a server named `lazyweb` (look it up
    with ToolSearch `lazyweb` if tools are deferred). It is not signed in when there is no such tool, when the session
-   lists `plugin:magpie:lazyweb` or `lazyweb` as needing authentication, or when a Lazyweb call returns an auth error.
+   lists `plugin:magpie-moodboard:lazyweb` or `lazyweb` as needing authentication, or when a Lazyweb call returns an auth error.
    If it is signed in, skip the rest of this section and say nothing about it.
 2. **Ask** once per run with AskUserQuestion (single-select):
    - Question: "Lazyweb is the main free source for app screens, and it needs a free account. Sign in now? I'll open the Lazyweb sign-in page in your browser: enter your email, then the 6-digit code it sends you."
    - Options: "Sign in now (opens browser)" and "Skip Lazyweb this time".
 3. **Sign in now**: tell the user in one line that the browser is opening and you are waiting for them to finish.
    Then run the login as its own Bash command, with a 5-minute timeout (`timeout: 300000`):
-   `claude mcp login plugin:magpie:lazyweb`
+   `claude mcp login plugin:magpie-moodboard:lazyweb`
    If the user has their own Lazyweb server (the server needing authentication is named `lazyweb`, not
-   `plugin:magpie:lazyweb`), run `claude mcp login lazyweb` instead. Do not run it with any other name.
+   `plugin:magpie-moodboard:lazyweb`), run `claude mcp login lazyweb` instead. Do not run it with any other name.
    - **It succeeds**: check again with ToolSearch `lazyweb`. If the tools are there, say "Lazyweb is signed in" and
      continue. If they are not, the sign-in is saved but this chat has not loaded it yet. Ask with AskUserQuestion:
-     "You're signed in to Lazyweb. To load it into this chat, run `/mcp`, pick **plugin:magpie:lazyweb** and choose
+     "You're signed in to Lazyweb. To load it into this chat, run `/mcp`, pick **plugin:magpie-moodboard:lazyweb** and choose
      **Reconnect**, then pick Done." Options: "Done, reconnected" and "Continue without Lazyweb". On "Done", check
      once more; if the tools are still missing, say Lazyweb will be there next session and continue without it.
    - **It fails or times out**: show the error in one line, give the `/mcp` step from **Connection problems** (and the
@@ -96,16 +96,16 @@ question cannot be asked, when the user's own sign-in fails, and for the other s
 once per run, then continue with what works.
 Lazyweb's tools missing or returning an auth error means it is not signed in (it is free but needs an account):
 
-> Lazyweb isn't signed in yet (free account). Run `/mcp`, pick **plugin:magpie:lazyweb**, choose **Authenticate**, and
+> Lazyweb isn't signed in yet (free account). Run `/mcp`, pick **plugin:magpie-moodboard:lazyweb**, choose **Authenticate**, and
 > enter your email and the 6-digit code on the "Connect Lazyweb to Magpie" page. Or run
-> `claude mcp login plugin:magpie:lazyweb` in a terminal. Then run this again.
+> `claude mcp login plugin:magpie-moodboard:lazyweb` in a terminal. Then run this again.
 
-Mobbin and Refero (enabled ones only) use the same step with `plugin:magpie:mobbin` or `plugin:magpie:refero`, and need
+Mobbin and Refero (enabled ones only) use the same step with `plugin:magpie-moodboard:mobbin` or `plugin:magpie-moodboard:refero`, and need
 the user's own paid plan. If the user already has their own server for a source, Claude Code uses theirs: name that one.
 
 Awwwards needs no sign-in. If its tools are missing, it failed to start: it runs on the user's machine with `npx` and
 needs Node 22.13 or newer. Say: "Awwwards didn't start. Check `node --version` (22.13+ needed), update Node if older,
-then in `/mcp` pick **plugin:magpie:awwwards** and choose **Reconnect**."
+then in `/mcp` pick **plugin:magpie-moodboard:awwwards** and choose **Reconnect**."
 
 If a Lazyweb sign-in fails with "OAuth callback port 47819 is already in use", another app holds that port: close it and
 try again.

@@ -6,7 +6,7 @@
   "description": "Magpie: turn a design brief into a curated moodboard of real UI references from your own Mobbin, Refero, Lazyweb and Awwwards connections.",
   "plugins": [
     {
-      "name": "magpie",
+      "name": "magpie-moodboard",
       "source": "./",
       "description": "Magpie: brief-to-moodboard skill orchestrating Mobbin + Refero + Lazyweb + Awwwards MCP, with HTML and Figma export."
     }

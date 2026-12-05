@@ -1,7 +1,19 @@
 # Changelog
 
 All notable changes to Magpie. Versions match `version` in `.claude-plugin/plugin.json`; bump it with every
-release so installed copies update (`claude plugin update magpie@magpie-plugins`).
+release so installed copies update (`claude plugin update magpie-moodboard@magpie-plugins`).
+
+## 0.6.0 - 2026-12-06
+
+### Changed
+- **Renamed the plugin from `magpie` to `magpie-moodboard`**, so it no longer shares its name with an unrelated
+  "Magpie" plugin in the Anthropic Directory. This is a breaking change:
+  - Install with `/plugin install magpie-moodboard@magpie-plugins`. The marketplace name is unchanged.
+  - Commands are now `/magpie-moodboard:moodboard` and `/magpie-moodboard:sources`.
+  - The MCP servers are now `plugin:magpie-moodboard:lazyweb`, `:mobbin`, `:refero` and `:awwwards`, so you sign in
+    to them again once.
+  - Upgrading from 0.5.0 or earlier: `claude plugin uninstall magpie@magpie-plugins`, then
+    `claude plugin marketplace update magpie-plugins` and install the new name.
 
 ## 0.5.0 - 2026-12-05
 

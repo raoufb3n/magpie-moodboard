@@ -12,7 +12,7 @@ note on every tile. It searches through **your own** Mobbin, Refero, Lazyweb and
 design direction you can hand to code generation. No backend, no hosted content.
 
 ```
-/magpie:moodboard fintech wallet for freelancers, ios, trust-forward, Arabic RTL, 16 refs
+/magpie-moodboard:moodboard fintech wallet for freelancers, ios, trust-forward, Arabic RTL, 16 refs
 ```
 
 You can also just ask for it in plain words ("make me a moodboard for a ride-hailing app"); the skill picks it up.
@@ -21,47 +21,51 @@ You can also just ask for it in plain words ("make me a moodboard for a ride-hai
 
 ```
 /plugin marketplace add raoufb3n/magpie-moodboard
-/plugin install magpie@magpie-plugins
+/plugin install magpie-moodboard@magpie-plugins
 ```
+
+> **Upgrading from 0.5.0 or earlier?** The plugin was renamed from `magpie` to `magpie-moodboard` in 0.6.0. Run
+> `claude plugin uninstall magpie@magpie-plugins` and `claude plugin marketplace update magpie-plugins`, install it
+> again with the command above, then sign in to Lazyweb (and Mobbin or Refero) once more.
 
 Installing registers all four MCP servers for you; there is nothing to edit. On first use the plugin asks which
 sources you want (see below). Needs a recent Claude Code (the one-step form
-`/plugin install magpie --marketplace raoufb3n/magpie-moodboard` needs v2.1.275 or later) and Node 22.13+ for the Awwwards source.
+`/plugin install magpie-moodboard --marketplace raoufb3n/magpie-moodboard` needs v2.1.275 or later) and Node 22.13+ for the Awwwards source.
 
 ## Sign in to Lazyweb (one time, free)
 
-Lazyweb is free but needs an account. If you are not signed in, `/magpie:moodboard` asks right after the sources
+Lazyweb is free but needs an account. If you are not signed in, `/magpie-moodboard:moodboard` asks right after the sources
 question and, if you say yes, opens the Lazyweb sign-in page in your browser for you. You can also sign in yourself
 right after installing:
 
-- In Claude Code, run `/mcp`, pick **plugin:magpie:lazyweb**, and choose **Authenticate**.
+- In Claude Code, run `/mcp`, pick **plugin:magpie-moodboard:lazyweb**, and choose **Authenticate**.
 - Or, in a terminal:
   ```bash
-  claude mcp login plugin:magpie:lazyweb
+  claude mcp login plugin:magpie-moodboard:lazyweb
   ```
 
 Your browser opens a page that says **Connect Lazyweb to Magpie**. Enter your email, then the 6-digit code Lazyweb
 sends you. `/mcp` then shows Lazyweb as connected.
 
-Awwwards needs no sign-in: it runs on your machine through `npx`. If `/mcp` shows **plugin:magpie:awwwards** as failed,
+Awwwards needs no sign-in: it runs on your machine through `npx`. If `/mcp` shows **plugin:magpie-moodboard:awwwards** as failed,
 check `node --version` (22.13 or newer is needed), update Node, then choose **Reconnect** in `/mcp`.
 
 ### If sign-in fails
 - **"OAuth callback port 47819 is already in use"**: another app holds that port. Close it and try again.
 - **"Couldn't verify this connector"** on the Lazyweb page: you are on an older Magpie. Run
-  `claude plugin update magpie@magpie-plugins`, restart Claude Code and sign in again.
-- **Still stuck**: run `claude mcp get plugin:magpie:lazyweb` and include its output when you open an issue.
+  `claude plugin update magpie-moodboard@magpie-plugins`, restart Claude Code and sign in again.
+- **Still stuck**: run `claude mcp get plugin:magpie-moodboard:lazyweb` and include its output when you open an issue.
 
 ## First run: choose your sources
 
 The first time you run it, Magpie asks one question: do you have a paid Mobbin and/or Refero plan you want to use?
 
-- **Yes** - pick which, then sign in the same way as Lazyweb: `/mcp` → **plugin:magpie:mobbin** or
-  **plugin:magpie:refero** → **Authenticate** (or `claude mcp login plugin:magpie:mobbin`). Magpie carries on with the
+- **Yes** - pick which, then sign in the same way as Lazyweb: `/mcp` → **plugin:magpie-moodboard:mobbin** or
+  **plugin:magpie-moodboard:refero** → **Authenticate** (or `claude mcp login plugin:magpie-moodboard:mobbin`). Magpie carries on with the
   other sources until you do.
 - **Neither** - Magpie builds the board from the free sources and never mentions Mobbin or Refero again.
 
-The answer is saved once. Change it any time with `/magpie:sources`.
+The answer is saved once. Change it any time with `/magpie-moodboard:sources`.
 
 | Source | Account | What it adds |
 |---|---|---|
@@ -76,7 +80,7 @@ This plugin includes no access to Mobbin or Refero; each user brings their own a
 Plugins cannot start a sign-in or drop an MCP server by themselves, so all four servers stay registered. If you never
 sign in to Mobbin or Refero, `/mcp` lists them as needing sign-in and Claude Code may mention that once at startup.
 That is harmless. To switch one off completely, turn it off in `/mcp`, or add a deny rule such as
-`mcp__plugin_magpie_mobbin` to `~/.claude/settings.json`.
+`mcp__plugin_magpie-moodboard_mobbin` to `~/.claude/settings.json`.
 
 If you already have your own Mobbin, Refero or Lazyweb MCP server configured, Claude Code connects to yours instead of the
 plugin's copy, and moodboard finds the tools by name and capability either way.
