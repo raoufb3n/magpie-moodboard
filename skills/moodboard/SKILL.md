@@ -1,7 +1,7 @@
 ---
 name: moodboard
 argument-hint: <project type or path to brief/PRD> [--platform web|ios] [--count 16] [--figma]
-allowed-tools: Bash(python3 *sources_config.py*), Bash(python3 *fetch_images.py*), Bash(python3 *render_board.py*), Bash(claude mcp login plugin:magpie:lazyweb), Bash(claude mcp login lazyweb), Read(~/.claude/plugins/cache/*/magpie/**)
+allowed-tools: Bash(python3 *sources_config.py*), Bash(python3 *fetch_images.py*), Bash(python3 *render_board.py*), Bash(python3 *figma_board.py*), Bash(claude mcp login plugin:magpie:lazyweb), Bash(claude mcp login lazyweb), Read(~/.claude/plugins/cache/*/magpie/**)
 description: Build a design moodboard from a project brief. Use when the user asks for a moodboard, references, inspiration, "what should this app/page look like", or gives a project type or PRD and wants real UI references. Pulls real screens, flows, sections and styles from the user's own Mobbin, Refero, Lazyweb and Awwwards MCP connections, curates them, extracts palette/type/density into DESIGN.md + tokens, and writes a local HTML board (optionally an editable Figma board).
 ---
 
@@ -113,10 +113,28 @@ try again.
 ## Workflow
 
 ### 1. Intake (max two questions, otherwise assume and state assumptions)
-Read flags from the request: `--platform web|ios`, `--count N` (default 16), `--figma`.
+Read flags from the request: `--platform web|ios`, `--count N` (default 16), `--figma`, `--no-figma`.
 Collect: project type or brief (read the PRD/brief file if a path is given), platform (`web` or `ios`), audience and
-market (flag RTL/Arabic if relevant), tone in plain words, desired count (default 16), whether Figma export is wanted.
+market (flag RTL/Arabic if relevant), tone in plain words, desired count (default 16), and the Figma choice below.
 If the user gave enough, do not ask: write the assumptions in one line and proceed.
+
+**Figma choice.** Check whether the official Figma MCP is connected: ToolSearch `use_figma upload_assets` finds both
+tools. Then:
+- **Not connected:** do not ask, and say nothing about Figma. The one exception is `--figma`: then say in one line that
+  the Figma MCP is not connected, so you are building the HTML board only.
+- **Connected, `--no-figma` given:** do not ask.
+- **Connected, a `figma.com/design/...` link already in the request:** use that file. Do not ask.
+- **Connected, nothing decided:** ask once with AskUserQuestion (single-select). This question does not count toward
+  the two intake questions.
+  - Question: "Figma is connected. Also build this moodboard as an organized board in Figma?"
+  - Options:
+    - "New Figma file": creates "Moodboard · <title>" in your drafts.
+    - "Add to an existing file": a new page in a file you choose.
+    - "No, HTML board only".
+  - **Existing file:** ask for the link in chat right away (the user may also type it under "Other"). A `/board/` or
+    `/slides/` link is not a design file: ask for a design file link.
+  - **Headless run:** skip the Figma board unless the request gave `--figma` or a link. With `--figma` alone, make a
+    new file.
 
 ### 2. Query plan
 Open `${CLAUDE_PLUGIN_ROOT}/skills/moodboard/references/playbooks.md`, pick the closest project type (or blend two), and adapt its query list to the brief.
@@ -202,17 +220,18 @@ Create `./moodboard/<slug>/` (slug from the project name) and write:
    `assets/` (Mobbin image URLs expire after 30 days, so never link them).
 5. HTML: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/moodboard/scripts/render_board.py" moodboard/<slug>/board.json moodboard/<slug>/board.html --embed`
    produces one self-contained private page. Open it and check that images, captions and source links render.
-6. Keep boards out of git: make sure `moodboard/.gitignore` exists with the lines `*/assets/` and `*/board.html` (the board embeds third-party screenshots). `DESIGN.md`, `tokens.json` and `board.json` are safe to commit.
+6. Keep boards out of git: make sure `moodboard/.gitignore` exists with the lines `*/assets/`, `*/board.html` and `*/figma-uploads.json` (the board embeds third-party screenshots). `DESIGN.md`, `tokens.json` and `board.json` are safe to commit.
 
 ### 6. Optional exports
-- **Figma**: only when asked (or `--figma`). Follow `references/figma-export.md` (requires the Figma MCP and the
-  `figma-use` skill; a board is created in the user's own file).
+- **Figma**: when the Figma choice was a new or an existing file, follow
+  `${CLAUDE_PLUGIN_ROOT}/skills/moodboard/references/figma-export.md` after `board.html` is written. `figma_board.py`
+  generates the board's scripts with its own canvas layout. Do not hand-write the board's `use_figma` code.
 - **Image**: see the PNG recipe in `references/figma-export.md`.
 - **Mobbin collection**: only if the user asks to keep the picks. Check `list_collections` first, then
   `create_collection` and `save_content` with the Mobbin ids. Never save to Mobbin on your own initiative.
 
 ### 7. Report
-Reply with: the board path, the thesis in two sentences, the palette in one line, the three strongest references, and one
+Reply with: the board path (and the Figma link, if one was built), the thesis in two sentences, the palette in one line, the three strongest references, and one
 open question or risk. Do not re-list every reference.
 
 ## Rules

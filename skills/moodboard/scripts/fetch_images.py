@@ -51,7 +51,7 @@ def main(argv):
             if it.get("local_path") and not force and os.path.exists(os.path.join(base, it["local_path"])):
                 skipped += 1; continue
             try:
-                req = urllib.request.Request(url, headers={"User-Agent": "magpie-moodboard/0.3"})
+                req = urllib.request.Request(url, headers={"User-Agent": "magpie-moodboard/0.4"})
                 with urllib.request.urlopen(req, timeout=30, context=ctx) as r:
                     data = r.read(); ctype = r.headers.get_content_type()
                 ext = mimetypes.guess_extension(ctype) or os.path.splitext(url.split("?")[0])[1] or ".img"

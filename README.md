@@ -87,9 +87,12 @@ Magpie's Lazyweb entry names a registered OAuth app ("Magpie", a public client w
 - `board.html` - one private, self-contained, interactive board (images embedded, source links on every tile): themed from the board's own palette, click-to-copy colours, search and source filters, save favourites, a detail view with keyboard navigation, and an RTL mirror preview
 - `DESIGN.md` + `tokens.json` - palette, type, density, radius, patterns: design context for code generation
 - `board.json` + `assets/` - the structured board and downloaded images
-- Optional: an editable Figma board (via the Figma MCP) and a PNG export
+- Optional: an organized Figma board (when the Figma MCP is connected, Magpie asks whether to put it in a new file or a
+  new page of an existing one). It has its own canvas layout: a Direction section (cover, palette bound to local variables,
+  type, cues, patterns, avoid) and one section per cluster with numbered reference cards, each linking back to its source
+- Optional: a PNG export
 
-The plugin writes `moodboard/.gitignore` so `assets/` and `board.html` stay out of git.
+The plugin writes `moodboard/.gitignore` so `assets/`, `board.html` and temporary Figma upload links stay out of git.
 
 ## Privacy and data flow
 - Searches go to the MCP servers you connected (Mobbin, Refero, Lazyweb, Awwwards) under your own accounts.
@@ -116,6 +119,7 @@ with or endorsed by them. This is not legal advice.
 ## Local test without MCP
 ```
 python3 skills/moodboard/scripts/render_board.py examples/sample-board.json /tmp/board.html --embed
+python3 skills/moodboard/scripts/figma_board.py plan examples/sample-board.json
 ```
 
 ## Roadmap
