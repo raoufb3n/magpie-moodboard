@@ -5,6 +5,15 @@ release so installed copies update (`claude plugin update magpie-moodboard@magpi
 
 ## 0.6.0 - 2026-12-06
 
+### Added
+- **Directory edition** in `directory/magpie-moodboard`, for the Anthropic plugin directory, which lists only plugins
+  that run nothing on the user's computer. Same workflow, with these differences:
+  - Sources: Mobbin, Refero and Lazyweb. No Awwwards, because it runs locally through `npx`.
+  - `board.html` is a fixed template that draws the board from its embedded `board.json`, so the board needs no
+    script. Images load from the sources' links and fall back to the source link when one has expired.
+  - The Figma board is built by fixed scripts that read `board.json`, and Figma fetches each image itself.
+  - No PNG export, no pre-approved commands, and the source choice is saved in `moodboard/sources.json`.
+
 ### Changed
 - **Renamed the plugin from `magpie` to `magpie-moodboard`**, so it no longer shares its name with an unrelated
   "Magpie" plugin in the Anthropic Directory. This is a breaking change:

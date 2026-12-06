@@ -32,6 +32,13 @@ Installing registers all four MCP servers for you; there is nothing to edit. On 
 sources you want (see below). Needs a recent Claude Code (the one-step form
 `/plugin install magpie-moodboard --marketplace raoufb3n/magpie-moodboard` needs v2.1.275 or later) and Node 22.13+ for the Awwwards source.
 
+### Directory edition
+
+The Anthropic plugin directory only lists plugins that run nothing on your computer, so the directory carries a
+lighter edition from [`directory/magpie-moodboard`](directory/magpie-moodboard). It has the same moodboard workflow
+with Mobbin, Refero and Lazyweb. It has no Awwwards source and no PNG export, and its boards load images from the
+sources' links instead of embedding them. Install from this marketplace (above) for the full edition.
+
 ## Sign in to Lazyweb (one time, free)
 
 Lazyweb is free but needs an account. If you are not signed in, `/magpie-moodboard:moodboard` asks right after the sources

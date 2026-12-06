@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "mobbin": {
+      "type": "http",
+      "url": "https://api.mobbin.com/mcp"
+    },
+    "refero": {
+      "type": "http",
+      "url": "https://api.refero.design/mcp"
+    },
+    "lazyweb": {
+      "type": "http",
+      "url": "https://www.lazyweb.com/mcp",
+      "oauth": {
+        "clientId": "mcpres_43E64CS9R35EbFfDs_g6bzzC",
+        "callbackPort": 47819
+      }
+    }
+  }
+}
