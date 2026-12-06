@@ -67,7 +67,7 @@ Magpie asks to write these files in your project; approve each write when Claude
 ## Privacy and data flow
 
 - Searches go to the connectors you signed in to (Mobbin, Refero, Lazyweb) under your own accounts.
-- The board shows images straight from those services' image hosts; nothing is downloaded or uploaded by the plugin.
+- The board shows images straight from those services' image hosts. The plugin saves no image files.
   The Figma export asks Figma to fetch each image from the same links.
 - Your source choice is stored in `moodboard/sources.json` in your project. Nothing else is stored or sent by this
   plugin.

@@ -127,10 +127,13 @@ Query rules that matter:
 - Search separately for each screen type. Do not stuff several intents into one query.
 
 ### 3. Curate
-Judge from the images, not from metadata alone. Look at every image a tool returns inline; for Refero, call
-`refero_get_screen_image` on candidates you cannot judge from text. Where a source returns only an image link, judge
-from its description and say in the report that those picks were not seen. Never download images. Keep 12-24 items.
-Cluster into 3-5 named sections (for example "Onboarding", "Core dashboard", "Empty and error states", "Visual direction").
+Judge from the images, not from metadata alone.
+- Look at each image a tool shows you.
+- For a Refero screen you cannot judge from its text, call `refero_get_screen_image`.
+- For a result with only an image link, judge from its description. Say in the report which picks you did not see.
+- Keep the image links as they are. Do not save image files.
+
+Keep 12-24 items. Cluster into 3-5 named sections (for example "Onboarding", "Core dashboard", "Empty and error states", "Visual direction").
 Reject: near-duplicates, low-relevance, dated visuals, anything that only looks good because of marketing polish.
 Each kept item needs:
 - `title` (what it is, plus the app name),
