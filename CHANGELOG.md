@@ -3,7 +3,7 @@
 All notable changes to Magpie. Versions match `version` in `.claude-plugin/plugin.json`; bump it with every
 release so installed copies update (`claude plugin update magpie-moodboard@magpie-plugins`).
 
-## Unreleased
+## 0.7.0 - 2026-12-08
 
 ### Added
 - **Collage view.** Every board now has two views, switched from the toolbar of `board.html`: Board (as before) and
