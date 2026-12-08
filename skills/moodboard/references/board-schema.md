@@ -50,6 +50,13 @@
 }
 ```
 
+Every board also has a Collage view (in `board.html`, `export_png.py --view collage` and the Figma `collage` script).
+It is laid out by `scripts/collage.py`:
+the wall is a tree of side-by-side and stacked cuts, so every tile has exactly its image's shape and no screen is
+cut (only captures longer than 1:3.3, such as full-page scrolls, are trimmed from the bottom). The first item of each
+section is steered onto a larger tile. Set `"feature": true` on an item to give it a larger tile, or
+`"feature": false` to keep a section's first item small.
+
 `type` is one of `screen`, `flow`, `section`, `style`. For flows, put the first screen preview in `image_url` and list
 step names in `caption`. Items without an image are rendered as text tiles (useful for style entries).
 `local_path` is filled by `scripts/fetch_images.py`; `render_board.py` prefers it over `image_url`.

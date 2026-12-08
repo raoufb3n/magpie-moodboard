@@ -9,6 +9,8 @@ Usage:
   figma_board.py plan   <board.json>                       summary: parts, cards, images (prints JSON)
   figma_board.py script <board.json> setup                 JS: page, variables, Direction section
   figma_board.py script <board.json> cards <n> --page-id <id>   JS: cluster sections, part n (1-based)
+  figma_board.py script <board.json> collage [--page-id <id>]  JS: the collage view as one Section (a new page
+                                                           without --page-id, else on the board's page)
   figma_board.py script <board.json> finish --page-id <id> JS: top-crop tall images, report missing ones
   figma_board.py upload <board.json> <uploads.json>        POST each image to its upload URL, then delete the file
 
@@ -253,12 +255,45 @@ for(const S of D.sections){
 return out;
 """
 
+COLLAGE = r"""
+let page;
+if(D.pageId){page=await pageGet(D.pageId);}
+else{const root=figma.root;
+ if(root.children.length===1&&figma.currentPage.children.length===0)page=figma.currentPage;else page=figma.createPage();
+ const taken=new Set(root.children.filter(p=>p!==page).map(p=>p.name));let pn=D.pageName,i=2;while(taken.has(pn))pn=D.pageName+' ('+(i++)+')';
+ page.name=pn;await figma.setCurrentPageAsync(page);page.backgrounds=[P(K.canvas)];}
+const out={pageId:page.id,sectionIds:[],images:[]};
+const poster=box('VERTICAL',{name:'Collage · '+D.title,fill:'#0B0B0C',pad:40,gap:32,r:24,w:D.W+80});
+const wall=figma.createFrame();wall.name='Wall';wall.resize(D.W,D.H);wall.fills=[];wall.clipsContent=true;poster.appendChild(wall);
+for(const t of D.tiles){
+ const g=figma.createFrame();g.name=t.ref+' · '+t.title;g.resize(t.w,t.h);g.x=t.x;g.y=t.y;g.cornerRadius=6;g.clipsContent=true;g.fills=[P('#1C1C1F')];wall.appendChild(g);
+ if(t.img){const r=figma.createRectangle();r.name='cimg:'+t.id;r.resize(t.w,t.h);r.fills=[P('#1C1C1F')];g.appendChild(r);out.images.push([t.id,r.id]);}
+ else{const tx=T(g,t.title,{size:15,color:'#9A9AA2',width:Math.max(40,t.w-32),fill:false});tx.textAlignHorizontal='CENTER';tx.x=16;tx.y=Math.max(8,(t.h-tx.height)/2);}
+ const b=box('HORIZONTAL',{fill:'#0B0B0C',pad:[3,8],r:7,name:'Number'});b.opacity=0.85;g.appendChild(b);T(b,t.ref,{size:13,w:'s',color:'#F2F2F3',fill:false});b.x=10;b.y=10;
+ if(t.url){g.setPluginData('source',t.url);}}
+const foot=box('HORIZONTAL',{name:'Footer',gap:32});kid(poster,foot);foot.counterAxisAlignItems='CENTER';
+const ti=T(foot,D.title,{size:40,w:'b',color:'#F2F2F3',ls:-2,fill:false});
+const dots=box('HORIZONTAL',{gap:8,name:'Palette'});foot.appendChild(dots);dots.layoutGrow=1;dots.primaryAxisAlignItems='CENTER';
+const lv=await figma.variables.getLocalVariablesAsync('COLOR');
+for(const c of D.palette){const e=figma.createEllipse();e.resize(20,20);e.name=c.var;
+ const v=lv.find(x=>x.name===c.var);
+ e.fills=[v?figma.variables.setBoundVariableForPaint(P(c.hex),'color',v):P(c.hex)];dots.appendChild(e);}
+T(foot,D.sub,{size:17,color:'#9A9AA2',fill:false});
+const key=box('VERTICAL',{name:'Key',gap:8});kid(poster,key);
+for(const t of D.key){const row=T(key,'',{size:13,color:'#C8C8CE'});row.characters=t[0]+'   '+t[1];row.setRangeFills(0,t[0].length,[P('#86868F')]);
+ if(t[2]){row.setRangeHyperlink(t[0].length+3,row.characters.length,{type:'URL',value:t[2]});}}
+T(poster,'Private working board: references are third-party work for personal design research. Do not publish or redistribute.',{size:12,color:'#6E6E76'});
+const s=place(page,'Collage · '+D.title,poster);s.fills=[P('#E6E6E9')];out.sectionIds.push(s.id);
+figma.viewport.scrollAndZoomIntoView([s]);
+return out;
+"""
+
 FINISH = r"""
 const page=await figma.getNodeByIdAsync(D.pageId);if(!page||page.type!=='PAGE')throw new Error('Moodboard page '+D.pageId+' not found');await figma.setCurrentPageAsync(page);
 const crop=new Map(D.crops);let withImage=0;const missing=[],mutated=[];
-for(const r of page.findAllWithCriteria({types:['RECTANGLE']})){if(!r.name.startsWith('img:'))continue;const id=r.name.slice(4);
+for(const r of page.findAllWithCriteria({types:['RECTANGLE']})){const coll=r.name.startsWith('cimg:');if(!coll&&!r.name.startsWith('img:'))continue;const id=r.name.slice(coll?5:4);
  const img=Array.isArray(r.fills)?r.fills.find(p=>p.type==='IMAGE'):null;if(!img){missing.push(id);continue;}withImage++;
- const k=crop.get(id);if(k){r.fills=[Object.assign({},img,{scaleMode:'CROP',imageTransform:[[1,0,0],[0,k,0]]})];mutated.push(r.id);}}
+ const k=coll?null:crop.get(id);if(k){r.fills=[Object.assign({},img,{scaleMode:'CROP',imageTransform:[[1,0,0],[0,k,0]]})];mutated.push(r.id);}}
 return{pageId:page.id,withImage,missing,croppedToTop:mutated};
 """
 
@@ -345,6 +380,27 @@ def card_parts(board, base, page_id):
     return [dict(common, sections=p) for p in parts]
 
 
+def collage_data(board, base, tokens, page_id=None):
+    """Payload for the COLLAGE script: the wide collage layout at poster scale, plus footer and key."""
+    import collage  # imported here: collage.py imports this module
+    rects, W, H = collage.board_layout(board, base, "wide")
+    k = 1.2
+    items = {it["ref"]: it for s in cards(board, base) for it in s["items"]}
+    tiles = []
+    for r in rects:
+        it = items.get(f"R{r['n']:02d}", {})
+        tiles.append({"id": it.get("id", r["id"]), "ref": f"R{r['n']:02d}", "title": it.get("title", ""), "url": it.get("url", ""),
+                      "img": bool(it.get("img")), "x": round(r["x"] * k, 1), "y": round(r["y"] * k, 1),
+                      "w": round(r["w"] * k, 1), "h": round(r["h"] * k, 1)})
+    d = setup_data(board, tokens)
+    sub = " · ".join(x for x in [PLATFORMS.get(board.get("platform"), board.get("platform") or ""), f"{len(rects)} references",
+                                 date_label(board.get("created"))] if x)
+    return {"pageId": page_id, "pageName": "Collage · " + (board.get("title") or "Moodboard"), "title": board.get("title") or "Moodboard",
+            "W": round(W * k), "H": round(H * k), "tiles": tiles, "sub": sub,
+            "palette": [{"hex": c["hex"], "var": c["var"]} for c in d["palette"]],
+            "key": [[ref, f'{it["title"]} · {it["src"]}', it["url"]] for ref, it in items.items()]}
+
+
 def upload(board_path, uploads_path):
     board, base, _ = load(board_path)
     files = {c["id"]: c for s in cards(board, base) for c in s["items"] if c.get("img")}
@@ -397,11 +453,14 @@ def main(argv):
             "clusters": len(secs), "cards": len(items), "images": sum(1 for c in items if c.get("img")),
             "noImage": [c["id"] for c in items if not c.get("img")],
             "cardParts": len(card_parts(board, base, "0:0")),
+            "collageImages": sum(1 for t in collage_data(board, base, tokens)["tiles"] if t["img"]),
         }, ensure_ascii=False, indent=1))
         return 0
     what = args[2] if len(args) > 2 else ""
     if what == "setup":
         print(js(setup_data(board, tokens), SETUP)); return 0
+    if what == "collage":
+        print(js(collage_data(board, base, tokens, page_id), COLLAGE)); return 0
     if not page_id:
         print("error: --page-id is required for cards and finish", file=sys.stderr); return 2
     if what == "cards":

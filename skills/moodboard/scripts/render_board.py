@@ -3,12 +3,19 @@
 
 Usage: render_board.py board.json out.html [--embed]
 --embed inlines local images as base64 so the page is one portable file.
+
+The page has two views, switched from the toolbar: Board (the interactive board) and Collage (every reference packed
+edge to edge, uncropped, on one framed canvas; see collage.py). The Collage view can download itself as a PNG in the
+browser and copies a request for Claude to send it to Figma.
 Stdlib only. All text is HTML-escaped; the page makes no network requests.
 
 The page themes itself from the board's own palette (background, text, primary),
 checks contrast, and falls back to neutral light/dark when the palette is missing or weak.
 """
 import base64, html, json, mimetypes, os, re, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import collage  # layout engine for the collage wall
 
 SOURCES = {"mobbin": "Mobbin", "refero": "Refero", "lazyweb": "Lazyweb", "awwwards": "Awwwards", "user": "Your find"}
 TYPES = {"screen": "Screen", "flow": "Flow", "section": "Section", "style": "Style"}
@@ -102,6 +109,10 @@ I = {
  "next": '<path d="m9 5 7 7-7 7"/>',
  "ext": '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
  "copy": '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+ "download": '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+ "figma": '<path d="M9 3h3v6H9a3 3 0 0 1 0-6zM12 3h3a3 3 0 0 1 0 6h-3zM9 9h3v6H9a3 3 0 0 1 0-6zM15 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM9 15h3v3a3 3 0 1 1-3-3z"/>',
+ "grid": '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+ "mosaic": '<rect x="4" y="4" width="7" height="16" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
 }
 def icon(n, cls=""): return f'<svg class="i {cls}" viewBox="0 0 24 24" aria-hidden="true">{I[n]}</svg>'
 
@@ -160,6 +171,39 @@ def direction_html(b):
     return ('<section class="blk" id="direction"><div class="sh"><h2>Direction</h2><p>The details behind the thesis, kept out of the way until you want them.</p></div>'
             f'<div class="tabs" role="tablist" aria-label="Direction details">{bar}</div>{panels}</section>')
 
+def views_html():
+    return ('<div class="views" role="group" aria-label="View">'
+            f'<button type="button" data-view="board" aria-pressed="true">{icon("grid")}<span>Board</span></button>'
+            f'<button type="button" data-view="collage" aria-pressed="false">{icon("mosaic")}<span>Collage</span></button></div>')
+
+def wall_html(b, base, title, meta_bits, pal):
+    """The collage wall: one framed poster with every reference edge to edge. Each cell carries two positions, a wide
+    one for desktop and a tall one for phones, as CSS variables, so one image serves both. The image itself is copied
+    from the matching tile by the script, so an embedded board does not carry each picture twice."""
+    wide, W, H = collage.board_layout(b, base, "wide")
+    tall, TW, TH = collage.board_layout(b, base, "tall")
+    if not wide: return ""
+    tpos = {r["id"]: r for r in tall}
+    pct = lambda v, t: f"{v / t * 100:.3f}%"
+    cells = []
+    for r in wide:
+        t = tpos.get(r["id"], r)
+        style = (f'--x:{pct(r["x"], W)};--y:{pct(r["y"], H)};--w:{pct(r["w"], W)};--h:{pct(r["h"], H)};'
+                 f'--tx:{pct(t["x"], TW)};--ty:{pct(t["y"], TH)};--tw:{pct(t["w"], TW)};--th:{pct(t["h"], TH)}')
+        geo = f'data-g="{r["x"]},{r["y"]},{r["w"]},{r["h"]}"'
+        cells.append(f'<button type="button" class="cell" style="{style}" {geo} data-n="R{r["n"]:02d}" data-for="{e(r["id"])}" aria-label="Open reference R{r["n"]:02d}">'
+                     f'<img alt="" decoding="async"><span class="cn">R{r["n"]:02d}</span><span class="ct"></span></button>')
+    dots = "".join(f'<i style="background:{hx}" title="{hx}"></i>' for hx in [norm_hex(c.get("hex")) for c in pal] if hx)
+    sub = " · ".join(e(x) for x in meta_bits if x)
+    slug = str(b.get("slug") or "")
+    return (f'<section class="cview" id="wall" hidden><div class="ch"><div><h2>Collage</h2><p>Every reference on one canvas, each screen whole. '
+            f'Larger tiles lead their cluster. Click a tile for its note and source.</p></div>'
+            f'<div class="acts"><button type="button" class="ghost" id="dlpng">{icon("download")}<span>Download PNG</span></button>'
+            f'<button type="button" class="ghost" id="tofigma">{icon("figma")}<span>Send to Figma</span></button></div></div>'
+            f'<figure class="wall" style="--ar:{W}/{H};--tar:{TW}/{TH}" data-w="{W}" data-h="{H}" data-slug="{e(slug)}" data-title="{e(title)}" data-sub="{sub}">'
+            f'<div class="canvas">{"".join(cells)}</div>'
+            f'<figcaption><strong>{e(title)}</strong><span class="dots">{dots}</span><span class="sub">{sub}</span></figcaption></figure></section>')
+
 def render(b, base, embed):
     d = b.get("direction", {}) or {}
     title = b.get("title", "Moodboard")
@@ -174,6 +218,8 @@ def render(b, base, embed):
             if k not in sources: sources.append(k)
     rtl_hint = bool(re.search(r"\b(rtl|arabic)\b|[؀-ۿ]", " ".join([str(b.get("brief", ""))] + [str(a) for a in b.get("assumptions", [])]), re.I))
     key = "moodboard:" + str(b.get("slug") or title)
+    meta_bits = [PLATFORMS.get(b.get("platform"), b.get("platform")), f"{total} references", b.get("created")]
+    wall = wall_html(b, base, title, meta_bits, pal) if total else ""
 
     toc = []
     if any(norm_hex(c.get("hex")) for c in pal): toc.append(("palette", "Palette", None))
@@ -206,11 +252,11 @@ def render(b, base, embed):
     script = SCRIPT.replace("__KEYJS__", js(key)).replace("__THEMESJS__", js(themes)).replace("__TOTAL__", str(total))
     rep = {
         "__TITLE__": e(title), "__THEMECSS__": theme_css, "__CSS__": CSS, "__HEADJS__": head_js,
-        "__SEG__": seg, "__MIRROR__": mirror, "__SIDE__": side, "__SIDETITLE__": e(title),
+        "__VIEWS__": views_html() if wall else "", "__SEG__": seg, "__MIRROR__": mirror, "__SIDE__": side, "__SIDETITLE__": e(title),
         "__META__": meta, "__H1__": e(title),
         "__BRIEF__": f'<p class="brief">{e(b["brief"])}</p>' if b.get("brief") else "",
         "__THESIS__": f'<p class="thesis">{e(d["thesis"])}</p>' if d.get("thesis") else "",
-        "__KW__": kw, "__NOTICE__": notice, "__PALETTE__": palette_html(pal),
+        "__KW__": kw, "__NOTICE__": notice, "__WALL__": wall, "__PALETTE__": palette_html(pal),
         "__DIRECTION__": direction_html(b), "__SECTIONS__": "".join(secs),
         "__ICON_SEARCH__": icon("search"), "__ICON_HEART__": icon("heart"), "__ICON_NOTE__": icon("note"),
         "__ICON_THEME__": icon("theme"), "__ICON_CLOSE__": icon("close"), "__ICON_PREV__": icon("prev", "flip"),
@@ -296,6 +342,44 @@ h1{font:700 clamp(2.25rem,5vw,3.9rem)/1.04 var(--ui);letter-spacing:-.035em;marg
 .ghost{display:inline-flex;gap:8px;align-items:center;height:36px;padding-inline:14px;border-radius:10px;border:1px solid var(--line);background:none;font-size:14px}
 .ghost:hover{background:var(--wash)}
 @keyframes rise{from{transform:translateY(16px);opacity:0}}
+
+.views{display:flex;padding:3px;border-radius:11px;background:var(--wash);gap:2px}
+.views button{display:inline-flex;gap:6px;align-items:center;border:0;background:none;padding:5px 12px;border-radius:8px;font-size:14px;color:var(--mut)}
+.views button[aria-pressed=true]{background:var(--bg);color:var(--fg);box-shadow:0 0 0 1px var(--line)}
+.views .i{width:16px;height:16px}
+[data-view=collage] .shell{grid-template-columns:minmax(0,1fr)}
+[data-view=collage] .side,[data-view=collage] .mtoc,[data-view=collage] #onlysaved,[data-view=collage] #notes{display:none}
+[data-view=collage] main>:not(#wall):not(.empty){display:none}
+[data-view=collage] #wall{display:block}
+.cview{padding-block:40px 64px}
+.ch{display:flex;justify-content:space-between;align-items:end;gap:16px 32px;flex-wrap:wrap;margin-block-end:22px}
+.ch h2{font:650 1.7rem/1.2 var(--ui);letter-spacing:-.02em;margin:0 0 6px}
+.ch p{margin:0;color:var(--mut);max-width:60ch;font-size:15px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.wall{margin:0;background:#0b0b0c;color:#f2f2f3;border-radius:20px;padding:clamp(6px,.9vw,12px);box-shadow:0 30px 60px -40px rgba(0,0,0,.6)}
+.canvas{position:relative;aspect-ratio:var(--ar);overflow:hidden;border-radius:10px}
+.cell{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);padding:0;border:0;background:#1c1c1f;overflow:hidden;border-radius:4px;
+ transition:opacity .25s,filter .25s}
+[dir=rtl] .cell{left:auto;right:var(--x)}
+[dir=rtl] .cell img{object-position:top right}
+.cell img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.cell:hover img,.cell:focus-visible img{transform:scale(1.035)}
+.cell:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.cell .cn,.cell .ct{position:absolute;inset-inline-start:8px;font-size:11px;line-height:1.3;padding:3px 7px;border-radius:6px;background:rgba(11,11,12,.78);color:#f2f2f3;
+ opacity:0;transition:opacity .2s;pointer-events:none;text-align:start}
+.cell .cn{inset-block-start:8px;font-variant-numeric:tabular-nums;font-weight:600}
+.cell .ct{inset-block-end:8px;inset-inline-end:8px;width:max-content;max-width:calc(100% - 16px)}
+.cell .ct:empty{display:none}
+.cell:hover .cn,.cell:hover .ct,.cell:focus-visible .cn,.cell:focus-visible .ct{opacity:1}
+@media(hover:none){.cell .cn{opacity:1}}
+.cell.dim{opacity:.12;filter:grayscale(1)}
+.cell.noimg .ct{opacity:1;inset:50% auto auto 50%;translate:-50% -50%;background:none;color:#9a9aa2;font-size:14px;text-align:center;max-width:80%}
+[dir=rtl] .cell.noimg .ct{translate:50% -50%}
+.wall figcaption{display:flex;align-items:center;gap:16px;padding:clamp(12px,1.4vw,18px) clamp(6px,.8vw,10px) clamp(6px,.6vw,8px)}
+.wall figcaption strong{font-size:clamp(15px,1.5vw,20px);font-weight:650;letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dots{display:flex;gap:5px;flex:1;justify-content:center}
+.dots i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.wall .sub{font-size:13px;color:#9a9aa2;white-space:nowrap}
 
 .tabs{display:flex;gap:4px;margin:0 0 26px;overflow:auto;padding-block-end:2px}
 .tabs button{border:0;background:none;padding:8px 15px;border-radius:999px;color:var(--mut);white-space:nowrap;font-size:15px}
@@ -385,6 +469,12 @@ footer{padding-block:48px 56px;color:var(--mut);font-size:13px;max-width:70ch}
  .col .role{flex:1}
  .grid{--w:150px;gap:24px 14px}
  .sec.land .grid{--w:100%}
+ .canvas{aspect-ratio:var(--tar)}
+ .cell{left:var(--tx);top:var(--ty);width:var(--tw);height:var(--th)}
+ [dir=rtl] .cell{left:auto;right:var(--tx)}
+ .dots{display:none}
+ .wall figcaption{justify-content:space-between}
+ .views button span{display:none}.views button{padding:5px 9px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 """
@@ -398,6 +488,7 @@ PAGE = """<!doctype html>
 __CSS__</style></head>
 <body>
 <header class="tb" id="top"><div class="tb-in">
+__VIEWS__
 <label class="search"><span class="sr-only">Search references</span>__ICON_SEARCH__<input id="q" type="search" placeholder="Search references" autocomplete="off"><kbd>/</kbd></label>
 __SEG__
 <span class="spacer"></span>
@@ -410,6 +501,7 @@ __MIRROR__
 <div class="shell">
 <aside class="side"><strong>__SIDETITLE__</strong><nav aria-label="Sections">__SIDE__</nav></aside>
 <main>
+__WALL__
 <section class="hero"><div class="meta">__META__</div><h1>__H1__</h1>__THESIS____BRIEF____KW____NOTICE__</section>
 __PALETTE__
 __DIRECTION__
@@ -482,6 +574,7 @@ function apply(){
   var span=D.createElement('span');span.textContent=filtered?(shown+' of '+TOTAL+' references'):(TOTAL+' references');el.appendChild(span);
   if(f.only&&shown){var b=D.createElement('button');b.type='button';b.className='ghost';b.textContent='Copy saved as a list';b.addEventListener('click',exportSaved);el.appendChild(b)}
   $('#empty').hidden=shown>0;
+  if(typeof dimWall==='function')dimWall();
   if(!shown){$('#emptyMsg').textContent=(f.only&&!savedCount()&&!q&&f.src==='all')?'Nothing saved yet. Use the heart on any reference to keep it here.':'No references match these filters.'}
 }
 function exportSaved(){
@@ -547,6 +640,51 @@ tabs.forEach(function(t,i){t.addEventListener('click',function(){pick(t)});t.add
   if(e.key==='ArrowRight')n=i+(rtl?-1:1);else if(e.key==='ArrowLeft')n=i+(rtl?1:-1);else if(e.key==='Home')n=0;else if(e.key==='End')n=tabs.length-1;
   if(n>-1){e.preventDefault();pick(tabs[(n+tabs.length)%tabs.length],true)}})});
 $$('[data-tab]').forEach(function(b){b.addEventListener('click',function(){var t=$('#t-'+b.dataset.tab);if(t){pick(t);$('#direction').scrollIntoView()}})});
+
+/* collage wall: borrow each picture and title from its tile, open the tile on click, dim what the filters hide */
+var cells=$$('.cell'),byId={};tiles.forEach(function(t){byId[t.dataset.id]=t});
+cells.forEach(function(c){var t=byId[c.dataset.for];if(!t){c.hidden=true;return}
+  var im=$('img',t),ci=$('img',c);if(im)ci.src=im.getAttribute('src');else{ci.hidden=true;c.classList.add('noimg')}
+  $('.ct',c).textContent=t.dataset.title;c.setAttribute('aria-label','Open '+t.dataset.title);
+  c.addEventListener('click',function(){if(!t.hidden)openLb(t)})});
+/* views */
+var VB=$$('[data-view]');
+function setView(v){if(!cells.length)v='board';st.view=v;R.setAttribute('data-view',v);var w=$('#wall');if(w)w.hidden=v!=='collage';
+  VB.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.view===v)});persist()}
+VB.forEach(function(b){b.addEventListener('click',function(){setView(b.dataset.view);scrollTo(0,0)})});
+setView(st.view==='collage'?'collage':'board');
+
+/* collage PNG: drawn in the browser from the pictures already on the page */
+var fig=$('.wall');
+function slug(){return (fig&&fig.dataset.slug)||'board'}
+function ask(text,msg){copy(text,msg)}
+function drawPng(){
+  var W=+fig.dataset.w,H=+fig.dataset.h,S=1.5,P=64,F=150,cv=D.createElement('canvas'),x=cv.getContext('2d');
+  cv.width=Math.round(W*S+2*P);cv.height=Math.round(H*S+2*P+F);
+  x.fillStyle='#0b0b0c';x.fillRect(0,0,cv.width,cv.height);
+  var UI='system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  function rr(a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
+  cells.forEach(function(c){
+    var g=c.dataset.g.split(',').map(Number),a=P+g[0]*S,b=P+g[1]*S,w=g[2]*S,h=g[3]*S,im=$('img',c);
+    x.save();rr(a,b,w,h,8);x.clip();x.fillStyle='#1c1c1f';x.fillRect(a,b,w,h);
+    if(im&&!im.hidden&&im.naturalWidth){var iw=im.naturalWidth,ih=im.naturalHeight,k=Math.max(w/iw,h/ih);x.drawImage(im,a,b,iw*k,ih*k)}
+    else{x.fillStyle='#9a9aa2';x.font='500 20px '+UI;x.textAlign='center';x.fillText(($('.ct',c).textContent||'').slice(0,48),a+w/2,b+h/2)}
+    x.restore();
+    x.font='600 18px '+UI;x.textAlign='left';var t=c.dataset.n,tw=x.measureText(t).width;
+    x.fillStyle='rgba(11,11,12,.8)';rr(a+12,b+12,tw+18,30,8);x.fill();x.fillStyle='#f2f2f3';x.fillText(t,a+21,b+33)});
+  var y=P+H*S+F/2+14;x.textAlign='left';x.fillStyle='#f2f2f3';x.font='700 44px '+UI;x.fillText(fig.dataset.title,P+4,y);
+  x.textAlign='right';x.fillStyle='#9a9aa2';x.font='400 22px '+UI;x.fillText(fig.dataset.sub.replace(/&middot;/g,'·'),cv.width-P-4,y-4);
+  var dots=$$('.dots i',fig),dx=cv.width/2-dots.length*15;dots.forEach(function(d,i){x.beginPath();x.arc(dx+i*30+12,y-14,12,0,7);x.fillStyle=d.title;x.fill()});
+  return cv}
+var dl=$('#dlpng');if(dl)dl.addEventListener('click',function(){
+  var cv;try{cv=drawPng();cv.toBlob(function(bl){if(!bl){fail();return}var a=D.createElement('a');a.href=URL.createObjectURL(bl);a.download=slug()+'-collage.png';
+    D.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.parentNode.removeChild(a)},1000);toast('Downloaded '+a.download)},'image/png')}catch(e){fail()}
+  function fail(){ask('Export the collage view of moodboard/'+slug()+' as a PNG','This browser blocked the download. Copied a request: paste it into Claude Code instead')}});
+var tf=$('#tofigma');if(tf)tf.addEventListener('click',function(){
+  ask('Send the collage view of moodboard/'+slug()+' to Figma','Copied. Paste it into Claude Code to build this collage in Figma')});
+
+function dimWall(){cells.forEach(function(c){var t=byId[c.dataset.for];var off=!t||t.hidden;c.classList.toggle('dim',off);c.tabIndex=off?-1:0})}
+dimWall();
 
 /* landscape sections get wider columns */
 $$('.sec').forEach(function(s){

@@ -3,6 +3,20 @@
 All notable changes to Magpie. Versions match `version` in `.claude-plugin/plugin.json`; bump it with every
 release so installed copies update (`claude plugin update magpie-moodboard@magpie-plugins`).
 
+## Unreleased
+
+### Added
+- **Collage view.** Every board now has two views, switched from the toolbar of `board.html`: Board (as before) and
+  Collage. A new `scripts/collage.py` builds one wall of edge-to-edge tiles in which every tile has exactly its
+  image's shape, so no screen is cut, and the lead reference of each cluster lands on a larger tile
+  (`"feature": true|false` overrides it).
+  - In `board.html` the Collage view has a tall arrangement on phones, opens the detail view from any tile, dims the
+    tiles that search and source filters hide, and remembers itself. **Download PNG** draws the collage in the browser;
+    **Send to Figma** copies a request to paste into Claude Code.
+  - `export_png.py --view collage` writes `collage.png`: the collage, a footer and a numbered key.
+  - `figma_board.py script <board> collage` builds the collage as its own Section, on a new page or under the board.
+  - The Board view, the default PNG poster and the Figma board are unchanged.
+
 ## 0.6.0 - 2026-12-06
 
 ### Added

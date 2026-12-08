@@ -126,6 +126,14 @@ once the board exists.
 - **Figma:** `--figma` means yes, into a new file. A `figma.com/design/...` link in the request means that file.
   `--no-figma` means no.
 
+**Views.** Every `board.html` has two views, switched from its toolbar, so there is nothing to ask:
+- **Board**: the interactive board (palette, direction, one grid per cluster).
+- **Collage**: every reference packed edge to edge and uncropped on one dark canvas, the lead reference of each
+  cluster on a larger tile, with title, palette and details in a footer bar. It has **Download PNG** (drawn in the
+  browser) and **Send to Figma** (copies a request to paste back into Claude Code).
+
+If the request asks for a collage, wall or mosaic, settle the exports below for the Collage view.
+
 ### 2. Query plan
 Open `${CLAUDE_PLUGIN_ROOT}/skills/moodboard/references/playbooks.md`, pick the closest project type (or blend two), and adapt its query list to the brief.
 Budget: about 10-16 tool calls per board (Mobbin allows 60 requests/min; Refero MCP has a monthly cap; Lazyweb has daily limits and counts each search inside
@@ -210,7 +218,7 @@ Create `./moodboard/<slug>/` (slug from the project name) and write:
    `assets/` (Mobbin image URLs expire after 30 days, so never link them).
 5. HTML: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/moodboard/scripts/render_board.py" moodboard/<slug>/board.json moodboard/<slug>/board.html --embed`
    produces one self-contained private page. Open it and check that images, captions and source links render.
-6. Keep boards out of git: make sure `moodboard/.gitignore` exists with the lines `*/assets/`, `*/board.html`, `*/board.png` and `*/figma-uploads.json` (the board embeds third-party screenshots). `DESIGN.md`, `tokens.json` and `board.json` are safe to commit.
+6. Keep boards out of git: make sure `moodboard/.gitignore` exists with the lines `*/assets/`, `*/board.html`, `*/board.png`, `*/collage.png` and `*/figma-uploads.json` (the board embeds third-party screenshots). `DESIGN.md`, `tokens.json` and `board.json` are safe to commit.
 
 ### 6. Propose exports
 The HTML board is always made. Once `board.html` renders, propose the two extras it can also become:
@@ -232,6 +240,8 @@ Rules for the proposal:
     - "Figma: existing file": a new page in a file you choose.
   - Offer the two Figma options only when the Figma MCP is connected. When it is not, say nothing about Figma.
   - No selection means the HTML board only. Do not ask again.
+  - When anything was picked, ask once more, single-select: "Which view?" with "Board" (the organized board, the
+    default), "Collage" (one canvas, every screen whole) and "Both". Skip this when the request already said which.
   - If both Figma options are picked, use the existing file.
   - **Existing file:** ask for the link in chat right away. The user may also type it under "Other". A `/board/` or
     `/slides/` link is not a design file, so ask for a design file link instead.
@@ -242,14 +252,23 @@ Then make what was chosen, PNG first because it is quick:
   `python3 "${CLAUDE_PLUGIN_ROOT}/skills/moodboard/scripts/export_png.py" moodboard/<slug>/board.json`.
   - It writes `moodboard/<slug>/board.png` and prints its size.
   - The image is a static poster with its own layout, not a screenshot of `board.html`.
+  - For the Collage view add `--view collage`. It writes `moodboard/<slug>/collage.png`: the collage, a footer and a
+    numbered key. For "Both", run it twice.
   - Exit code 3 means no Chromium browser was found. Tell the user to install Chrome, Edge, Chromium or Brave, or to set
     `MAGPIE_BROWSER` to a browser binary, and keep the HTML board.
   - See `references/figma-export.md` (PNG section) for the options.
 - **Figma**: when a new or an existing file was chosen, follow
   `${CLAUDE_PLUGIN_ROOT}/skills/moodboard/references/figma-export.md`. `figma_board.py`
   generates the board's scripts with its own canvas layout. Do not hand-write the board's `use_figma` code.
+  The Collage view goes to Figma through the same file, with the `collage` script (see that reference).
 - **Mobbin collection**: only if the user asks to keep the picks. Check `list_collections` first, then
   `create_collection` and `save_content` with the Mobbin ids. Never save to Mobbin on your own initiative.
+
+### Requests from the Collage view
+The Collage view's buttons copy requests such as "Export the collage view of moodboard/<slug> as a PNG" or "Send the
+collage view of moodboard/<slug> to Figma". When one is pasted back, skip steps 1-5 for that existing board: run
+`export_png.py moodboard/<slug>/board.json --view collage`, or follow the Collage path in `references/figma-export.md`
+(ask new or existing file as in step 6, unless the request names one).
 
 ### 7. Report
 Reply with: the board path (plus the PNG path and the Figma link, if they were made), the thesis in two sentences, the palette in one line, the three strongest references, and one

@@ -97,6 +97,9 @@ Magpie's Lazyweb entry names a registered OAuth app ("Magpie", a public client w
 
 ## What you get (in `./moodboard/<slug>/`)
 - `board.html` - one private, self-contained, interactive board (images embedded, source links on every tile): themed from the board's own palette, click-to-copy colours, search and source filters, save favourites, a detail view with keyboard navigation, and an RTL mirror preview
+- Two views in every `board.html`, switched from the toolbar: **Board** (the interactive board) and **Collage**: every
+  reference packed edge to edge, uncropped, on one framed canvas, with lead references on larger tiles. The Collage view
+  downloads itself as a PNG and can be sent to Figma as its own section.
 - `DESIGN.md` + `tokens.json` - palette, type, density, radius, patterns: design context for code generation
 - `board.json` + `assets/` - the structured board and downloaded images
 - Optional: an organized Figma board (when the Figma MCP is connected, Magpie asks whether to put it in a new file or a
@@ -105,7 +108,7 @@ Magpie's Lazyweb entry names a registered OAuth app ("Magpie", a public client w
 - Optional: `board.png`, one image of the whole board in the same layout as the Figma board, for decks and docs
   (rendered locally by Chrome, Edge, Chromium or Brave in headless mode)
 
-The plugin writes `moodboard/.gitignore` so `assets/`, `board.html`, `board.png` and temporary Figma upload links stay out of git.
+The plugin writes `moodboard/.gitignore` so `assets/`, `board.html`, `board.png`, `collage.png` and temporary Figma upload links stay out of git.
 
 ## Privacy and data flow
 - Searches go to the MCP servers you connected (Mobbin, Refero, Lazyweb, Awwwards) under your own accounts.
@@ -134,6 +137,8 @@ with or endorsed by them. This is not legal advice.
 python3 skills/moodboard/scripts/render_board.py examples/sample-board.json /tmp/board.html --embed
 python3 skills/moodboard/scripts/figma_board.py plan examples/sample-board.json
 python3 skills/moodboard/scripts/export_png.py examples/sample-board.json /tmp/board.png
+python3 skills/moodboard/scripts/export_png.py examples/sample-board.json /tmp/collage.png --view collage
+python3 skills/moodboard/scripts/figma_board.py script examples/sample-board.json collage
 ```
 
 ## Roadmap

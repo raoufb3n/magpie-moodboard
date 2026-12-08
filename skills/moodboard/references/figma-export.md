@@ -25,6 +25,20 @@ The Figma board has its own layout, built for a canvas rather than a scrolling p
   sections share one width, so their edges line up.
 - Tall images are top-cropped, so phone screens show their top part rather than their middle.
 
+### Collage view in Figma
+
+`python3 "S" script B collage` prints a script that builds the Collage view as one Section, `Collage · <title>`: a dark
+frame with the tiles at their exact positions and sizes (every screen whole, numbered R01..), a footer with the title,
+palette dots (bound to the palette variables when the board's collection exists) and details, and a linked key.
+
+- **Collage only:** run it without `--page-id`. It makes its own page, `Collage · <title>`, and returns `pageId`. Then do
+  steps 5 and 6 below with the `images` it returned. Skip steps 1, 3 and 4.
+- **Both views:** do the full steps below, then, before step 5, run it with `--page-id <pageId>`: the Section goes
+  below the clusters on the same page. Add its `images` to the list for step 5.
+
+`plan` reports `collageImages`, the number of images the collage needs. Its tiles are named `cimg:<id>`; `finish`
+counts them and never crops them, since they already have each image's own shape.
+
 ### Requirements
 
 - The official Figma MCP server, with the tools `use_figma`, `upload_assets` and `create_new_file`. Find them by name
@@ -93,6 +107,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/moodboard/scripts/export_png.py" moodboard
   - the source site's domain on each card, since a PNG cannot link. The full links stay in `board.html`.
 
   It is not a screenshot of the interactive page: there is no toolbar and no hover state.
+- **Collage view.** `--view collage` exports the Collage view instead, to `collage.png` by default: every reference
+  edge to edge and uncropped on one dark canvas 1920 px wide, numbered R01.., then a footer with the title, palette
+  dots and board details, and a key from each number to its title and source.
 - **Browser.** Chrome, Edge, Chromium or Brave, already installed, runs headless and is driven over its DevTools
   protocol on localhost, so the whole page is captured. `MAGPIE_BROWSER=/path/to/browser` picks one. Nothing goes over
   the network, and images load from `assets/`.
