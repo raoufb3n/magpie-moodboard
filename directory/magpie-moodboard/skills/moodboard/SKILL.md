@@ -50,28 +50,45 @@ Using the answer:
 - **Declined source**: never call it, mention it or suggest it. A user who answered "Neither" gets a complete board from the free sources.
 - **Enabled source**: find its tools by server name and capability (for example the Mobbin `search_screens` tool), not
   by an exact full tool name. The full name differs when the user already has their own Mobbin or Refero connector.
-- **Enabled but not signed in, or an auth error**: give the sign-in step from **Connection problems** once, say you are
-  continuing with the other sources, and continue. Leave `sources.json` unchanged. Plan and credit errors follow the
+- **Enabled but not signed in, or an auth error**: first check for another working server for that source, then
+  offer the sign-in through Claude as in **Lazyweb check** (its `authenticate` tool). Without one, give the step from
+  **Connection problems** once. Either way, say you are continuing with the other sources, and continue. Leave `sources.json` unchanged. Plan and credit errors follow the
   verbatim rule under Rules.
 - **Nothing usable**: build from the links and images the user provides, and say which sources failed.
 
 ## Lazyweb check (right after the sources step)
 
-Lazyweb is signed in when a `lazyweb_execute` tool is available from a server named `lazyweb` (look it up with
-ToolSearch `lazyweb` if tools are deferred). If it is signed in, say nothing about it.
+**1. Is a Lazyweb connection already working?** Look for Lazyweb tools from *any* server, not only this plugin's:
+ToolSearch `lazyweb`, and match tool names that contain `lazyweb` in any letter case. The user may be connected
+through this plugin (`mcp__plugin_magpie-moodboard_lazyweb__...`), their own server (`mcp__lazyweb__...`) or a
+claude.ai connector (`mcp__claude_ai_Lazyweb__...` or similar). Leave out tools whose name ends in `__authenticate`:
+those are sign-in tools, not Lazyweb.
+- If one server has `lazyweb_execute` (or `lazyweb_discover_tools`), confirm it with one cheap call:
+  `lazyweb_discover_tools` for `lazyweb_search_screens`. If it answers, Lazyweb is signed in: use that server for the
+  whole run, say nothing about sign-in, and skip the rest of this section. This holds even when another Lazyweb entry
+  (often this plugin's own copy) shows as needing authentication: an unused duplicate is not a reason to ask.
+- Only an auth error from that call (401, "unauthorized", "sign in", "authenticate") means it is not signed in.
+  Any other error is an outage: say so in one line and continue with the other sources; do not ask to sign in.
 
-If it is not signed in, ask once per run with AskUserQuestion (single-select):
-- Question: "Lazyweb is the main free source for app screens, and it needs a free account. Sign in now? Run `/mcp`, pick **plugin:magpie-moodboard:lazyweb**, choose **Authenticate**, and enter your email and the 6-digit code it sends you. Then pick Done."
-- Options: "Done, signed in" and "Skip Lazyweb this time".
-
-On "Done", check once more with ToolSearch `lazyweb`. If the tools are still missing, say Lazyweb will be there after
-`/mcp` shows it connected (or in the next session) and continue without it. On "Skip", do not call or mention Lazyweb
-again in this run. With no AskUserQuestion (a headless run), give the Lazyweb message from **Connection problems** once
-and continue.
+**2. Sign in through Claude.** When no Lazyweb server answers, look for a sign-in tool: ToolSearch
+`lazyweb authenticate`, matching a name that ends in `lazyweb__authenticate` (for this plugin,
+`mcp__plugin_magpie-moodboard_lazyweb__authenticate`). Claude Code adds it for a server that needs sign-in.
+- **Found:** call it. It opens the sign-in (or returns a link: show it as a clickable link). Tell the user in one line:
+  "Opening the Lazyweb sign-in: enter your email, then the 6-digit code it sends you." Then ask with AskUserQuestion:
+  "Finished signing in to Lazyweb?" with "Done" and "Skip Lazyweb this time". On "Done", repeat step 1: once the
+  sign-in completes, Claude Code reconnects the server and its real tools replace the sign-in tool. If they are still
+  missing, call the sign-in tool once more; after a second miss, say Lazyweb will be there next session and continue.
+- **Not found** (an older Claude Code, or a headless run): give the Lazyweb message from **Connection problems** once
+  and continue. Never ask the user to run a terminal command when the sign-in tool exists.
+- **Skip Lazyweb this time**: do not call or mention Lazyweb again in this run. Ask again on the next run if it is
+  still not signed in.
 
 ## Connection problems
 
-Tell the user the exact step, once per run, then continue with what works.
+Sign-in goes through Claude first (see **Lazyweb check** above); Mobbin and Refero (enabled ones only) work the same
+way with their own `authenticate` tool, after checking that no other server for them already answers. Use the steps
+below only when no sign-in tool exists or the sign-in failed. Tell the user the exact step, once per run, then continue
+with what works.
 
 > Lazyweb isn't signed in yet (free account). Run `/mcp`, pick **plugin:magpie-moodboard:lazyweb**, choose
 > **Authenticate**, and enter your email and the 6-digit code it sends you. Then run this again.

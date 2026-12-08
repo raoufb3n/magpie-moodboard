@@ -17,6 +17,17 @@ release so installed copies update (`claude plugin update magpie-moodboard@magpi
   - `figma_board.py script <board> collage` builds the collage as its own Section, on a new page or under the board.
   - The Board view, the default PNG poster and the Figma board are unchanged.
 
+### Fixed
+- **Lazyweb asked to sign in while already connected.** The check only accepted tools from a server named `lazyweb`,
+  so a Lazyweb connection under another name (the user's own server or a claude.ai connector), or a duplicate entry
+  showing as needing sign-in, triggered the sign-in question. The skill now accepts Lazyweb tools from any server and
+  confirms with one real call; only an auth error from that call counts as signed out.
+
+### Changed
+- **Sign-in goes through Claude.** When Lazyweb (or an enabled Mobbin or Refero) needs sign-in, the skill calls the
+  server's `authenticate` tool, so the sign-in shows as a Claude action and the server reconnects by itself. The
+  `/mcp` and `claude mcp login` steps remain only as a fallback. Same in the directory edition.
+
 ## 0.6.0 - 2026-12-06
 
 ### Added

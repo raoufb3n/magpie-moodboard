@@ -16,7 +16,9 @@ Show the current choice and let the user change it.
 4. Save the new values with the Write tool to `moodboard/sources.json`, in the shape
    `{"schema":1,"asked":"YYYY-MM-DD","sources":{"mobbin":"enabled|declined","refero":"enabled|declined"}}`. Change only
    the sources the user changed, keep every other key, and set `asked` to today.
-5. For a source that was just enabled, explain the one-time sign-in: run `/mcp`, pick `plugin:magpie-moodboard:mobbin`
+5. For a source that was just enabled, check whether a server for it already answers (any server counts). If none
+   does, offer to sign in through Claude with the tool whose name ends in `mobbin__authenticate` or
+   `refero__authenticate`, then check again. Only without such a tool: run `/mcp`, pick `plugin:magpie-moodboard:mobbin`
    or `plugin:magpie-moodboard:refero`, and choose Authenticate. It needs the user's own paid plan; this plugin includes
    no access to it.
 6. For a source that was just declined, confirm it will not be used or mentioned again.

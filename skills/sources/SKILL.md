@@ -1,6 +1,6 @@
 ---
 name: sources
-allowed-tools: Bash(python3 *sources_config.py*), Read(~/.claude/plugins/cache/*/magpie-moodboard/**)
+allowed-tools: Bash(python3 *sources_config.py*), mcp__plugin_magpie-moodboard_mobbin__authenticate, mcp__plugin_magpie-moodboard_refero__authenticate, Read(~/.claude/plugins/cache/*/magpie-moodboard/**)
 description: Show or change which reference sources Magpie uses (Mobbin and Refero). Use when the user wants to switch Mobbin or Refero on or off, got or cancelled a plan, or asks which sources Magpie will search.
 ---
 
@@ -20,7 +20,9 @@ Show the current choice and let the user change it.
 4. Save the new values with
    `python3 "${CLAUDE_PLUGIN_ROOT}/skills/moodboard/scripts/sources_config.py" set "${CLAUDE_PLUGIN_DATA}" --mobbin enabled|declined --refero enabled|declined`
    (pass only the sources that change; it keeps every other key and sets `asked` to today).
-5. For a source that was just enabled, explain the one-time sign-in: run `/mcp`, pick `plugin:magpie-moodboard:mobbin` or
-   `plugin:magpie-moodboard:refero`, choose Authenticate (or run `claude mcp login plugin:magpie-moodboard:<name>` in a terminal). It needs
-   the user's own paid plan; this plugin includes no access to it.
+5. For a source that was just enabled, check whether a server for it already answers (ToolSearch the source name; any
+   server counts, not only this plugin's). If none does, offer to sign in now through Claude: call the sign-in tool
+   whose name ends in `mobbin__authenticate` or `refero__authenticate`, then check again. Only when there is no such
+   tool, give the manual step: run `/mcp`, pick `plugin:magpie-moodboard:mobbin` or `plugin:magpie-moodboard:refero` and
+   choose Authenticate. It needs the user's own paid plan; this plugin includes no access to it.
 6. For a source that was just declined, confirm it will not be used or mentioned again.

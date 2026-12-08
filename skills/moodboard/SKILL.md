@@ -1,7 +1,7 @@
 ---
 name: moodboard
 argument-hint: <project type or path to brief/PRD> [--platform web|ios] [--count 16] [--figma] [--png]
-allowed-tools: Bash(python3 *sources_config.py*), Bash(python3 *fetch_images.py*), Bash(python3 *render_board.py*), Bash(python3 *figma_board.py*), Bash(python3 *export_png.py*), Bash(claude mcp login plugin:magpie-moodboard:lazyweb), Bash(claude mcp login lazyweb), Read(~/.claude/plugins/cache/*/magpie-moodboard/**)
+allowed-tools: Bash(python3 *sources_config.py*), Bash(python3 *fetch_images.py*), Bash(python3 *render_board.py*), Bash(python3 *figma_board.py*), Bash(python3 *export_png.py*), mcp__plugin_magpie-moodboard_lazyweb__authenticate, mcp__plugin_magpie-moodboard_mobbin__authenticate, mcp__plugin_magpie-moodboard_refero__authenticate, Bash(claude mcp login plugin:magpie-moodboard:lazyweb), Bash(claude mcp login lazyweb), Read(~/.claude/plugins/cache/*/magpie-moodboard/**)
 description: Build a design moodboard from a project brief. Use when the user asks for a moodboard, references, inspiration, "what should this app/page look like", or gives a project type or PRD and wants real UI references. Pulls real screens, flows, sections and styles from the user's own Mobbin, Refero, Lazyweb and Awwwards MCP connections, curates them, extracts palette/type/density into DESIGN.md + tokens, and writes a local HTML board (optionally a PNG image and an organized Figma board).
 ---
 
@@ -55,8 +55,9 @@ Using the answer:
 - **Enabled source**: find its tools by server name and capability (for example the Mobbin `search_screens` tool), not by an exact
   full tool name. The full name differs when the user already has their own Mobbin or Refero server configured
   (`mcp__plugin_<plugin>_mobbin__...` from this plugin, `mcp__mobbin__...` from the user's own entry).
-- **Enabled but not signed in, or an auth error**: give the sign-in step from **Connection problems** once, say you are
-  continuing with the other sources, and continue. Leave the config file unchanged. Plan and credit errors follow the
+- **Enabled but not signed in, or an auth error**: first check for another working server for that source, then
+  offer the sign-in through Claude as in **Lazyweb sign-in** (its `authenticate` tool). Without one, give the step from
+  **Connection problems** once. Either way, say you are continuing with the other sources, and continue. Leave the config file unchanged. Plan and credit errors follow the
   verbatim rule under Rules.
 - **Nothing usable**: build from the links and images the user provides, and say which sources failed.
 
@@ -65,34 +66,37 @@ Using the answer:
 Do this on every run, right after the sources step: on a first run, as soon as the user has answered the sources
 question; on later runs, right after reading the config. Do it before the intake questions.
 
-1. **Check.** Lazyweb is signed in when a `lazyweb_execute` tool is available from a server named `lazyweb` (look it up
-   with ToolSearch `lazyweb` if tools are deferred). It is not signed in when there is no such tool, when the session
-   lists `plugin:magpie-moodboard:lazyweb` or `lazyweb` as needing authentication, or when a Lazyweb call returns an auth error.
-   If it is signed in, skip the rest of this section and say nothing about it.
-2. **Ask** once per run with AskUserQuestion (single-select):
-   - Question: "Lazyweb is the main free source for app screens, and it needs a free account. Sign in now? I'll open the Lazyweb sign-in page in your browser: enter your email, then the 6-digit code it sends you."
-   - Options: "Sign in now (opens browser)" and "Skip Lazyweb this time".
-3. **Sign in now**: tell the user in one line that the browser is opening and you are waiting for them to finish.
-   Then run the login as its own Bash command, with a 5-minute timeout (`timeout: 300000`):
-   `claude mcp login plugin:magpie-moodboard:lazyweb`
-   If the user has their own Lazyweb server (the server needing authentication is named `lazyweb`, not
-   `plugin:magpie-moodboard:lazyweb`), run `claude mcp login lazyweb` instead. Do not run it with any other name.
-   - **It succeeds**: check again with ToolSearch `lazyweb`. If the tools are there, say "Lazyweb is signed in" and
-     continue. If they are not, the sign-in is saved but this chat has not loaded it yet. Ask with AskUserQuestion:
-     "You're signed in to Lazyweb. To load it into this chat, run `/mcp`, pick **plugin:magpie-moodboard:lazyweb** and choose
-     **Reconnect**, then pick Done." Options: "Done, reconnected" and "Continue without Lazyweb". On "Done", check
-     once more; if the tools are still missing, say Lazyweb will be there next session and continue without it.
-   - **It fails or times out**: show the error in one line, give the `/mcp` step from **Connection problems** (and the
-     port 47819 note if the error mentions the port), and continue with the other sources.
-4. **Skip Lazyweb this time**: do not call Lazyweb or mention it again in this run, and continue with the other
-   sources. Ask again on the next run while it is still not signed in.
-5. **No AskUserQuestion** (a headless run): do not run the login. Give the Lazyweb message from **Connection problems**
-   once and continue.
+**1. Is a Lazyweb connection already working?** Look for Lazyweb tools from *any* server, not only this plugin's:
+ToolSearch `lazyweb`, and match tool names that contain `lazyweb` in any letter case. The user may be connected
+through this plugin (`mcp__plugin_magpie-moodboard_lazyweb__...`), their own server (`mcp__lazyweb__...`) or a
+claude.ai connector (`mcp__claude_ai_Lazyweb__...` or similar). Leave out tools whose name ends in `__authenticate`:
+those are sign-in tools, not Lazyweb.
+- If one server has `lazyweb_execute` (or `lazyweb_discover_tools`), confirm it with one cheap call:
+  `lazyweb_discover_tools` for `lazyweb_search_screens`. If it answers, Lazyweb is signed in: use that server for the
+  whole run, say nothing about sign-in, and skip the rest of this section. This holds even when another Lazyweb entry
+  (often this plugin's own copy) shows as needing authentication: an unused duplicate is not a reason to ask.
+- Only an auth error from that call (401, "unauthorized", "sign in", "authenticate") means it is not signed in.
+  Any other error is an outage: say so in one line and continue with the other sources; do not ask to sign in.
+
+**2. Sign in through Claude.** When no Lazyweb server answers, look for a sign-in tool: ToolSearch
+`lazyweb authenticate`, matching a name that ends in `lazyweb__authenticate` (for this plugin,
+`mcp__plugin_magpie-moodboard_lazyweb__authenticate`). Claude Code adds it for a server that needs sign-in.
+- **Found:** call it. It opens the sign-in (or returns a link: show it as a clickable link). Tell the user in one line:
+  "Opening the Lazyweb sign-in: enter your email, then the 6-digit code it sends you." Then ask with AskUserQuestion:
+  "Finished signing in to Lazyweb?" with "Done" and "Skip Lazyweb this time". On "Done", repeat step 1: once the
+  sign-in completes, Claude Code reconnects the server and its real tools replace the sign-in tool. If they are still
+  missing, call the sign-in tool once more; after a second miss, say Lazyweb will be there next session and continue.
+- **Not found** (an older Claude Code, or a headless run): give the Lazyweb message from **Connection problems** once
+  and continue. Never ask the user to run a terminal command when the sign-in tool exists.
+- **Skip Lazyweb this time**: do not call or mention Lazyweb again in this run. Ask again on the next run if it is
+  still not signed in.
 
 ## Connection problems
 
-Lazyweb sign-in is offered as a question first (see **Lazyweb sign-in** above); use the messages below when that
-question cannot be asked, when the user's own sign-in fails, and for the other sources. Tell the user the exact step,
+Sign-in goes through Claude first (see **Lazyweb sign-in** above): Mobbin and Refero (enabled ones only) work the
+same way, with the sign-in tool whose name ends in `mobbin__authenticate` or `refero__authenticate`, after checking
+that no other Mobbin or Refero server already answers. Use the messages below only when no sign-in tool exists or the
+sign-in failed. Tell the user the exact step,
 once per run, then continue with what works.
 Lazyweb's tools missing or returning an auth error means it is not signed in (it is free but needs an account):
 
