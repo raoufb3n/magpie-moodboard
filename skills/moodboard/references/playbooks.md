@@ -66,6 +66,17 @@ Awwwards lines are `search_sites` tag searches; add one or two to any web playbo
 - Awwwards: tags for the product's industry word plus `startups` or `business-corporate`; add `award: "sotd"` when there are too many hits
 - Extract: headline treatment, section rhythm, CTA hierarchy, imagery guidance.
 
+## Graphic design: identity, poster, packaging, editorial, social (print)
+Mobbin and Lazyweb hold product screens, so they add little here: skip them unless the brief also has an app or a site.
+- Pinterest: the user's saved pins lead the board (see **Pinterest and saved images** in SKILL.md). Offer 4-6 searches
+  for the user to run on Pinterest, each naming the piece, the subject and one visual trait: "coffee packaging
+  risograph", "jazz festival poster swiss grid", "ceramics studio logo monoline", "architecture magazine spread white space"
+- Refero: styles by brand feel ("warm editorial, serif led"), then `refero_get_style` for the top 2-3
+- Awwwards: tags for the industry word plus `culture-education` or `storytelling`; detail the 2-4 closest for palette
+- Sections: cluster by visual idea ("Type as image", "Two-colour print", "Grid and white space"), not by screen
+- Extract: composition and grid, type classification and contrast of scale, colour count and proportion, image
+  treatment (photo, illustration, texture), finish and format, and how the idea carries across pieces.
+
 ## Arabic / RTL / MENA note (applies on top of any playbook)
 Coverage of Arabic-first apps in Mobbin and Refero is thin. Search the English equivalent for pattern references, search
 regional apps by name when known (`search_app`, or name the app in the Mobbin query), then add an "RTL adaptation" block to

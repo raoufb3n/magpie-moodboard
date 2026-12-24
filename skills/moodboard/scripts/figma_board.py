@@ -21,13 +21,14 @@ import json, os, re, struct, sys, urllib.error, urllib.request
 
 MAX_SCRIPT = 24000  # keep each script under Claude Code's Bash output cap
 SECTION_GAP = 200
-SOURCES = {"mobbin": "Mobbin", "refero": "Refero", "lazyweb": "Lazyweb", "awwwards": "Awwwards", "user": "Your find"}
+SOURCES = {"mobbin": "Mobbin", "refero": "Refero", "lazyweb": "Lazyweb", "awwwards": "Awwwards", "pinterest": "Pinterest", "user": "Your find"}
 SOURCE_CHIP = {  # background, text
     "mobbin": ("#ECEEFF", "#3A3FD4"), "refero": ("#FFF0E3", "#A9500C"), "lazyweb": ("#E5F6EC", "#13774A"),
-    "awwwards": ("#EDEDED", "#1F1F1F"), "user": ("#F3ECFF", "#6A2FBE"),
+    "awwwards": ("#EDEDED", "#1F1F1F"), "pinterest": ("#FFE9EA", "#B0001A"),
+    "user": ("#F3ECFF", "#6A2FBE"),
 }
-TYPES = {"screen": "Screen", "flow": "Flow", "section": "Section", "style": "Style"}
-PLATFORMS = {"ios": "iOS", "web": "Web", "android": "Android"}
+TYPES = {"screen": "Screen", "flow": "Flow", "section": "Section", "style": "Style", "image": "Image"}
+PLATFORMS = {"ios": "iOS", "web": "Web", "android": "Android", "print": "Print and brand"}
 # card width, max columns, min columns, max image height / width, default ratio when size is unknown
 LAYOUT = {"ios": (320, 6, 3, 2.3, 2.1667), "web": (560, 3, 2, 0.8, 0.625)}
 GAP = 24

@@ -17,9 +17,9 @@ import base64, html, json, mimetypes, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import collage  # layout engine for the collage wall
 
-SOURCES = {"mobbin": "Mobbin", "refero": "Refero", "lazyweb": "Lazyweb", "awwwards": "Awwwards", "user": "Your find"}
-TYPES = {"screen": "Screen", "flow": "Flow", "section": "Section", "style": "Style"}
-PLATFORMS = {"ios": "iOS", "web": "Web", "android": "Android"}
+SOURCES = {"mobbin": "Mobbin", "refero": "Refero", "lazyweb": "Lazyweb", "awwwards": "Awwwards", "pinterest": "Pinterest", "user": "Your find"}
+TYPES = {"screen": "Screen", "flow": "Flow", "section": "Section", "style": "Style", "image": "Image"}
+PLATFORMS = {"ios": "iOS", "web": "Web", "android": "Android", "print": "Print and brand"}
 
 # ---------- colour helpers ----------
 def norm_hex(h):
@@ -603,7 +603,7 @@ function fillLb(){
   $('.lb-count',lb).textContent=(cur+1)+' of '+vis.length;
   $('.lb-title',lb).textContent=t.dataset.title;
   var tags=$('.lb-tags',lb);tags.textContent='';
-  var SRC={mobbin:'Mobbin',refero:'Refero',lazyweb:'Lazyweb',awwwards:'Awwwards',user:'Your find'};
+  var SRC={mobbin:'Mobbin',refero:'Refero',lazyweb:'Lazyweb',awwwards:'Awwwards',pinterest:'Pinterest',user:'Your find'};
   [SRC[t.dataset.source]||t.dataset.source,t.dataset.type,t.dataset.platform].forEach(function(x){if(x){var li2=D.createElement('li');li2.textContent=x;tags.appendChild(li2)}});
   var tk=$('.lb-take',lb),cp=$('.lb-cap',lb);tk.textContent=t.dataset.take;tk.hidden=!t.dataset.take;cp.textContent=t.dataset.cap;cp.hidden=!t.dataset.cap;
   var a=$('#lbsrc',lb);if(t.dataset.url){a.href=t.dataset.url;a.hidden=false}else{a.removeAttribute('href');a.hidden=true}
