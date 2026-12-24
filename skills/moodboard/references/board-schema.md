@@ -75,7 +75,7 @@ score when one is reported.
 
 Pinterest items are pins the user saved to a folder, added by `scripts/import_images.py`: `id` is
 `pinterest-<content hash>`, `type` is `image`, and `local_path` is already set, so they have no `image_url`. `source_url`
-is the pin page (`https://www.pinterest.com/pin/<id>/`); leave it out when it is unknown.
+is the page of the pin itself (`https://www.pinterest.com/pin/<pin number>/`), never built from the content hash; leave it out when it is unknown.
 
 ## DESIGN.md template (hand this to code generation)
 

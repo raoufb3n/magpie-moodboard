@@ -44,9 +44,14 @@ def is_pinterest(url):
 def pin_link(urls):
     """The first pin page among the URLs, without tracking parameters."""
     for u in urls:
-        m = re.match(r"/pin/[^/]+", urlsplit(u).path)
-        if m and u.startswith("https://") and is_pinterest(u):
-            return f"https://{urlsplit(u).hostname}{m.group(0)}/"
+        if not (u.startswith("https://") and is_pinterest(u)):
+            continue
+        host, path = urlsplit(u).hostname, urlsplit(u).path
+        m = re.match(r"/pin/[^/]+", path)
+        if m:
+            return f"https://{host}{m.group(0)}/"
+        if host == "pin.it" and path.strip("/"):
+            return f"https://pin.it{path}"
     return ""
 
 
@@ -65,6 +70,7 @@ def main(argv):
     ap.add_argument("--section", default="Saved images")
     ap.add_argument("--max", type=int, default=60)
     a = ap.parse_args(argv[1:])
+    if a.max < 1: ap.error("--max must be 1 or more")
 
     folder = os.path.expanduser(a.folder)
     if not os.path.isdir(folder):
@@ -110,6 +116,7 @@ def main(argv):
         if sec is None:
             sec = {"name": a.section, "why": "", "items": []}; sections.append(sec)
         sec.setdefault("items", []).extend(added)
+    if added or not os.path.exists(a.board):
         with open(a.board, "w", encoding="utf-8") as f: json.dump(board, f, ensure_ascii=False, indent=2)
     print(f"images: {len(added)} added, {present} skipped as duplicates, {len(unusable)} unusable, {left} over the limit")
     print(f"without a source link: {sum('source_url' not in it for it in added)}")

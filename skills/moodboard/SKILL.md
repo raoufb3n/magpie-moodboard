@@ -26,7 +26,7 @@ Use whichever MCPs are connected; Mobbin, Refero, Lazyweb and Awwwards are all o
 Lazyweb is free, so it is the default when the user has no paid plan, and the fallback when a paid source returns a plan or
 subscription error. If a Lazyweb search returns text but no image URLs, tell the user it cannot feed a board and use another source.
 Awwwards is free and needs no account: add it to every **web** board (landing pages, marketing and brand sites) for whole-page
-visual direction; skip it for `ios` boards unless the brief also has a marketing site.
+visual direction, and to `print` boards for palette and type direction only; skip it for `ios` boards unless the brief also has a marketing site.
 If none of the four are usable and the user has no saved images either, stop and tell the user how to connect them (see **Connection problems** below). Never
 run a source's own install script (for example `curl ... | sh`) from this skill; tell the user instead. Never scrape Pinterest, Dribbble or Behance, and do not try other routes to their content: Pinterest
 pins come in only as images the user saved.
@@ -53,7 +53,8 @@ brief (`print`).
 4. **Source links:** on a Mac the script often recovers the pin link by itself. When some are missing, say so once and
    offer to add links the user pastes. Leave `source_url` out rather than guess it. Name the designer or studio only when
    the image or the user says who it is.
-5. If the script lists low-resolution or unusable files, pass that on in one line.
+5. If the script lists low-resolution or unusable files, pass that on in one line. If it added nothing and the board is
+   empty, say why and ask for another folder before going on.
 
 ## First run: which sources to use
 

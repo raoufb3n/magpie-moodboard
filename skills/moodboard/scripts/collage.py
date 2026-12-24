@@ -28,7 +28,7 @@ import figma_board as fb  # image_size, item_platform, load
 CANVAS = {"wide": (1600, 960), "tall": (900, 1500)}
 GUTTER = 10
 TRIES = 3000  # trees tried per wall; well under a second for 24 references
-DEFAULT_ASPECT = {"ios": 0.46, "web": 1.6}   # width / height when an item has no readable image
+DEFAULT_ASPECT = {"ios": 0.46, "web": 1.6, "print": 0.71}   # width / height when an item has no readable image
 MIN_ASPECT, MAX_ASPECT = 0.3, 3.0            # only longer captures (full-page scrolls) are trimmed, from the bottom
 
 
