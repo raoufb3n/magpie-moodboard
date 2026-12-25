@@ -77,7 +77,7 @@ def check(a):
         if cell[0] not in ids or not isinstance(cell[1], int) or not 0 <= cell[1] < len(steps): bad.append(f"screen {cell}: unknown competitor or step")
         if cell in cells: bad.append(f"screen {cell}: only one screen per competitor and step")
         cells.add(cell)
-        sid = str(s.get("id") or cell)
+        sid = str(s.get("id") or f"{cell[0]}-{cell[1]}")
         if sid in shot_ids: bad.append(f"two screens share the id {sid}")
         shot_ids.add(sid)
         for m in s.get("marks") or []:
