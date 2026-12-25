@@ -68,8 +68,16 @@ def image_size(path):
 
 
 def mime(path):
-    ext = os.path.splitext(path)[1].lower()
-    return {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp"}.get(ext)
+    """The image type, read from the file itself: a file name can have no extension, or a wrong one."""
+    try:
+        with open(path, "rb") as f: head = f.read(12)
+    except OSError:
+        return None
+    if head[:8] == b"\x89PNG\r\n\x1a\n": return "image/png"
+    if head[:3] == b"\xff\xd8\xff": return "image/jpeg"
+    if head[:6] in (b"GIF87a", b"GIF89a"): return "image/gif"
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP": return "image/webp"
+    return None
 
 
 # ---------- colour ----------
@@ -409,29 +417,29 @@ def post_images(files, uploads_path, method="POST", limit=10 * 1024 * 1024):
         pairs = json.load(f)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from fetch_images import ssl_context
-    ctx, ok, failed, sent = ssl_context(), 0, [], set()
+    ctx, ok, failed, left = ssl_context(), 0, [], []
     for p in pairs:
         pid, path = str(p.get("id")), files.get(str(p.get("id")))
         url = str(p.get("url") or "")
         if not path or not url.startswith("https://"):
-            failed.append(f"{pid}: no local image or bad URL"); continue
+            failed.append(f"{pid}: no local image or bad URL"); left.append(p); continue
         if isinstance(path, tuple): kind, data = path[0], path[1]()
         else:
             kind = mime(path)
             with open(path, "rb") as f: data = f.read()
         if len(data) > limit:
-            failed.append(f"{pid}: over the {limit // 1000000} MB limit"); continue
+            failed.append(f"{pid}: over the {limit // 1000000} MB limit"); left.append(p); continue
         req = urllib.request.Request(url, data=data, method=method,
                                      headers={"Content-Type": kind or "application/octet-stream", "User-Agent": "magpie-moodboard/0.4"})
         try:
             with urllib.request.urlopen(req, timeout=60, context=ctx) as r:
-                r.read(); ok += 1; sent.add(pid)
+                r.read(); ok += 1
         except (urllib.error.URLError, OSError) as e:
-            failed.append(f"{pid}: {e}")
+            failed.append(f"{pid}: {e}"); left.append(p)
     if not failed:
         os.remove(uploads_path)  # upload URLs are single-use; do not leave them on disk
     else:
-        with open(uploads_path, "w", encoding="utf-8") as f: json.dump([p for p in pairs if str(p.get("id")) not in sent], f)
+        with open(uploads_path, "w", encoding="utf-8") as f: json.dump(left, f)
     print(json.dumps({"uploaded": ok, "failed": failed}, ensure_ascii=False))
     return 0 if not failed else 1
 
