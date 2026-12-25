@@ -106,9 +106,9 @@ for(const c of D.comps){let rh=0;const a=T(j,c[1],PAD,ry,{size:24,w:'b',width:na
   const r=figma.createRectangle();j.appendChild(r);r.name='img:'+s.id;r.resize(s.w,s.h);r.x=xs[i];r.y=ry;r.cornerRadius=s.w<400?24:12;r.fills=P('#D9D9D9');r.strokes=P('#B3B3B3');r.strokeWeight=1;
   if(s.img)images.push([s.id,r.id]);let h=s.h;
   if(s.url){const l=T(j,'See the source',xs[i],ry+h+12,{url:s.url});h+=12+l.height;}rh=Math.max(rh,h);
-  for(const[ref,mx,my]of s.marks){const weak=D.kinds[ref]==='weak',e=figma.createShapeWithText();e.shapeType='ELLIPSE';e.text.characters=ref;e.resize(64,64);e.text.fontSize=20;
+  for(const[ref,mx,my]of s.marks){const weak=D.kinds[ref]==='weak',e=figma.createShapeWithText();e.shapeType='ELLIPSE';e.text.characters=ref;e.resize(48,48);e.text.fontSize=16;
    e.fills=P(weak?'#F24822':'#66D575');e.strokes=P('#FFFFFF');e.text.fills=P(weak?'#FFFFFF':INK);j.appendChild(e);
-   e.x=xs[i]+s.w*mx/100-32;e.y=ry+Math.min(s.h-64,Math.max(0,s.h*my/100-32));}});
+   e.x=xs[i]+s.w*mx/100-24;e.y=ry+Math.min(s.h-48,Math.max(0,s.h*my/100-24));}});
  ry+=rh+72;}
 fit(j,W);
 return{lastId:j.id,images,createdNodeIds:ids};
