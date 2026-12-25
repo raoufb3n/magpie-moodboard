@@ -14,8 +14,9 @@ Nothing already on a board is changed.
 ## Requirements
 
 - The official Miro MCP server (ToolSearch `miro canvas image upload`; the full names differ between setups) with
-  `board_create`, `canvas_get_canvas_composer_skill`, `canvas_search`, `canvas_create_from_svg`, `canvas_update_from_svg`,
+  `canvas_get_canvas_composer_skill`, `canvas_search`, `canvas_create_from_svg`, `canvas_update_from_svg`,
   `canvas_read_as_svg`, `image_get_upload_url` and `image_create`. If one is missing, say so before you start.
+  A new board also needs `board_create`: without it, offer only an existing board.
 - Before the first `canvas_*` call, call `canvas_get_canvas_composer_skill` once without arguments, as Miro asks. The script
   already follows Miro's format, so skip its design steps, and do not restyle or rewrite what the script prints. Read its
   long `step` "dsl" only if Miro refuses a document.
