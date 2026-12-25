@@ -74,7 +74,7 @@ Budget: about 10-20 source calls and up to 10 web searches.
   people or costs them money or trust, `medium` slows them down, `low` is polish. Not a matter of taste.
 - **Strengths** (`S1`...): what the user's product must match, and why it works.
 - **Marks**: put `x` and `y` (percent of the image) next to the detail, not over the text it is about. Look at the image to
-  place them. Every finding with screen evidence should have a mark.
+  place them. Every finding with screen evidence needs one.
 - **Patterns** (4-8): choices seen across products. Verdicts: `standard` (most do it, so users expect it), `edge` (one does
   it well), `gap` (nobody does it fully, checked everywhere), `check` (not verified).
 - **Opportunities** (2-4): one change each, for the user's product, naming in `from` the findings behind it. Specific
@@ -87,7 +87,7 @@ Aim for 6-12 findings, spread over the competitors. Two or three strong ones for
 1. Finish `analysis.json`, then run
    `python3 "C/scripts/render_analysis.py" moodboard/<slug>/analysis.json moodboard/<slug>/analysis.html`.
    If it prints errors, fix the analysis: find the evidence or remove the claim. Never bend the data to pass.
-2. Go through each finding once more with its screen open. Is it really visible there? Is the mark on it?
+2. Go through each finding with screen evidence once more, its screen open. Is it really visible there? Is the mark on it?
 3. Make sure `moodboard/.gitignore` has the lines `*/assets/`, `*/analysis.html` and `*/figma-uploads.json`. The page embeds
    third-party screenshots. `analysis.json` is safe to commit.
 4. Open the page for the user, or give its path.
@@ -95,7 +95,7 @@ Aim for 6-12 findings, spread over the competitors. Two or three strong ones for
 ## 6. FigJam
 
 - **Asked for already** (`--figjam`, or in words): make it, without asking again.
-- **Otherwise**, when the Figma MCP is connected (ToolSearch `use_figma upload_assets` finds both tools), ask once with
+- **Otherwise**, when the Figma MCP is connected (ToolSearch `use_figma upload_assets create_new_file` finds all three), ask once with
   AskUserQuestion: "Your analysis is ready. Want it as a FigJam board too?" with "New FigJam board", "Existing board" (ask
   for its `figma.com/board/` link) and "No, the page is enough". When it is not connected, say nothing, unless the user
   asked for FigJam: then say it is not connected.
@@ -114,5 +114,5 @@ finding.
 
 - **One script per Bash call**, with no `;`, `&&` or pipes, so the commands this skill pre-approves match.
 - **Private working files.** The source terms and sharing rules in the **Rules** of `M/SKILL.md` apply: keep the source link on
-  every screen, do not publish the page or make the board public, and show access or plan errors word for word.
+  every screen that came from a source, do not publish the page or make the board public, and show access or plan errors word for word.
 - **Be fair.** These are real companies: describe what the screen does, not the motives behind it.

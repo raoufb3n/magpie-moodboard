@@ -116,8 +116,8 @@ The plugin writes `moodboard/.gitignore` so `assets/`, `board.html`, `board.png`
 /magpie-moodboard:competitors sending money in a wallet app, against Wise, Revolut and PayPal
 ```
 
-For product designers: Magpie compares how 3-5 products handle one journey, using the same sources plus public reviews and
-help pages. You get `analysis.html` in `./moodboard/<slug>/`, one private interactive page with:
+For product designers: Magpie compares how 3-5 products handle one journey, using screens from Mobbin, Refero, Lazyweb and your
+own screenshots, plus public reviews and help pages. You get `analysis.html` in `./moodboard/<slug>/`, one private interactive page with:
 - **Where you can win**: a few changes for your product, each tied to the findings behind it
 - **The journey side by side**: real screens, step by step, with marks on what works and what gets in the way
 - **Shared patterns and gaps**: what users will expect, what sets one product apart, and what nobody does

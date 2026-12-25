@@ -111,7 +111,7 @@ for(const c of D.comps){let rh=0;const a=T(j,c[1],PAD,ry,{size:24,w:'b',width:na
    e.x=xs[i]+s.w*mx/100-24;e.y=ry+Math.min(s.h-48,Math.max(0,s.h*my/100-24));}});
  ry+=rh+72;}
 fit(j,W);
-return{lastId:j.id,images,createdNodeIds:ids};
+return{lastId:j.id,pageId:figma.currentPage.id,images,createdNodeIds:ids};
 """.replace("__PHONE__", str(PHONE_W))
 
 PATTERNS = r"""

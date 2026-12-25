@@ -45,7 +45,7 @@ def main(argv):
     ctx = ssl_context()
     items = [it for sec in board.get("sections", []) for it in sec.get("items", [])]
     for s in board.get("screens", []):  # a competitor analysis.json
-        s.setdefault("id", f'{s.get("competitor")}-{s.get("step")}')
+        s["id"] = s.get("id") or f'{s.get("competitor")}-{s.get("step")}'
         items.append(s)
     for it in items:
         url = it.get("image_url")

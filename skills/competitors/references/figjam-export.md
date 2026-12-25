@@ -7,7 +7,7 @@
 - **Journey**: one row per competitor and one column per step, with numbered pins (red for weak points, green for
   strengths) on the screens and a source link under each;
 - **Patterns**: an editable FigJam table;
-- **Findings**, one section per competitor: a sticky note per finding, so the team can move, group and vote on them.
+- **Findings**, one section per competitor that has any: a sticky note per finding, so the team can move, group and vote on them.
 
 In an existing board everything goes to the right of what is there. Nothing already on the board is changed.
 
@@ -31,11 +31,11 @@ each command as its own Bash call. Pass each printed script to `use_figma` **exa
      there are several, ask which team. Call `create_new_file` with that `fileName` and `editorType` "figjam".
    - **Existing board:** take the key from the link, `figma.com/board/<fileKey>/...`.
 
-   Then call `create_session`, and pass its `sessionId` on every later Figma call.
-3. **Start.** `python3 "S" script A start`, then `use_figma`. It returns `lastId` and `images`, a list of
+   Then call `create_session` with the file key and a short description, and pass its `sessionId` on every later Figma call.
+3. **Start.** `python3 "S" script A start`, then `use_figma`. It returns `lastId`, `pageId` and `images`, a list of
    `[screenId, nodeId]` pairs. Keep the pairs in order.
 4. **Images.** Do this straight away: upload URLs work once and expire after about 10 minutes.
-   1. Call `upload_assets` with `fileKey`, `sessionId`, `count` and `nodeIds` (the node ids, in the same order). At most 60
+   1. Call `upload_assets` with `fileKey`, `sessionId`, `currentPageId` (the `pageId`), `count` and `nodeIds` (the node ids, in the same order). At most 60
       per call.
    2. Write `moodboard/<slug>/figma-uploads.json` as `[{"id": "<screenId>", "url": "<submitUrl>"}, ...]`, matching each
       `targetNodeId` to its screen.

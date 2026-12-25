@@ -25,6 +25,10 @@ def screen_id(s):
     return str(s.get("id") or f'{s["competitor"]}-{s["step"]}')
 
 
+def has_image(s, base):
+    return bool(s.get("local_path")) and os.path.isfile(os.path.join(base, s["local_path"]))
+
+
 def screen_shape(s, base):
     """(height / width, is it a wide web screen)"""
     size = image_size(os.path.join(base, s["local_path"])) if s.get("local_path") else None
@@ -48,7 +52,10 @@ def check(a):
     comps, steps, finds = a.get("competitors") or [], a.get("steps") or [], a.get("findings") or []
     bad = [f"{k} is missing" for k in ("title", "competitors", "steps") if not a.get(k)]
     ids, refs = {c.get("id") for c in comps}, {f.get("ref") for f in finds}
+    if len(comps) < 2: bad.append("a comparison needs at least two competitors")
+    if len(ids) != len(comps): bad.append("two competitors share an id")
     if len(refs) != len(finds): bad.append("two findings share a ref")
+    marked = {(m.get("ref"), s.get("competitor")) for s in a.get("screens") or [] for m in s.get("marks") or []}
     for f in finds:
         r = f.get("ref")
         if not re.fullmatch(r"[A-Z][0-9]{1,2}", str(r)): bad.append(f"{r}: ref must look like W1 or S1")
@@ -57,17 +64,23 @@ def check(a):
         if f.get("severity") not in (None, *LEVELS): bad.append(f"{r}: severity must be high, medium or low")
         if f.get("competitor") not in ids: bad.append(f'{r}: unknown competitor {f.get("competitor")}')
         if not f.get("evidence"): bad.append(f"{r}: no evidence")
+        if any(x.get("type") == "screen" for x in f.get("evidence") or []) and (r, f.get("competitor")) not in marked:
+            bad.append(f"{r}: screen evidence needs a mark on one of that competitor's screens")
         for x in f.get("evidence") or []:
             if x.get("type") not in EVIDENCE or not x.get("label"): bad.append(f"{r}: evidence needs a label and a type of screen, review or web")
             elif x["type"] != "screen" and not safe_url(x.get("url")): bad.append(f'{r}: {x["type"]} evidence needs a link')
-    cells = set()
+    owner, cells, shot_ids = {f.get("ref"): f.get("competitor") for f in finds}, set(), set()
     for s in a.get("screens") or []:
         cell = (s.get("competitor"), s.get("step"))
         if cell[0] not in ids or not isinstance(cell[1], int) or not 0 <= cell[1] < len(steps): bad.append(f"screen {cell}: unknown competitor or step")
         if cell in cells: bad.append(f"screen {cell}: only one screen per competitor and step")
         cells.add(cell)
+        sid = str(s.get("id") or cell)
+        if sid in shot_ids: bad.append(f"two screens share the id {sid}")
+        shot_ids.add(sid)
         for m in s.get("marks") or []:
             if m.get("ref") not in refs: bad.append(f'unknown finding {m.get("ref")} on a screen')
+            elif owner[m["ref"]] != cell[0]: bad.append(f'{m["ref"]}: marked on a screen of another competitor')
             if not all(isinstance(m.get(k), (int, float)) and 0 <= m[k] <= 100 for k in "xy"): bad.append(f'{m.get("ref")}: x and y must be 0 to 100')
     for p in a.get("patterns") or []:
         seen, v = p.get("seen") or {}, p.get("verdict", "standard")
@@ -75,6 +88,7 @@ def check(a):
         if set(seen) - ids or set(seen.values()) - set(SEEN): bad.append(f'{p.get("name")}: unknown competitor or value in seen')
         if v == "gap" and any(seen.get(i, "unknown") == "unknown" for i in ids):
             bad.append(f'{p.get("name")}: an open gap needs every competitor checked; use the verdict "check" while any is not seen')
+        if v == "gap" and "yes" in seen.values(): bad.append(f'{p.get("name")}: not an open gap when a competitor already does it; use "edge" or "standard"')
     bad += [f"unknown finding {r} in an opportunity" for o in a.get("opportunities") or [] for r in o.get("from") or [] if r not in refs]
     bad += [f'{o.get("title")}: an opportunity needs at least one finding in "from"' for o in a.get("opportunities") or [] if not o.get("from")]
     return bad
@@ -84,7 +98,8 @@ def render(a, base):
     comps, steps = a.get("competitors", []), a.get("steps", [])
     names = {c["id"]: c["name"] for c in comps}
     finds = {f["ref"]: f for f in a.get("findings", [])}
-    shots = {(s["competitor"], s["step"]): s for s in a.get("screens", []) if img_src(s, base, False)}
+    listed = {(s["competitor"], s["step"]) for s in a.get("screens", [])}
+    shots = {(s["competitor"], s["step"]): s for s in a.get("screens", []) if has_image(s, base)}
 
     def ref(r):
         k = finds[r]["kind"]
@@ -101,7 +116,7 @@ def render(a, base):
     rows = ""
     for c in comps:
         cells = "".join(f'<td>{shot(shots[(c["id"], i)])}</td>' if (c["id"], i) in shots
-                        else '<td><div class="none">No screen found for this step</div></td>' for i in range(len(steps)))
+                        else f'<td><div class="none">{"The image is not downloaded" if (c["id"], i) in listed else "No screen found for this step"}</div></td>' for i in range(len(steps)))
         rows += f'<tr><th scope="row"><b>{e(c["name"])}</b><span>{e(c.get("note"))}</span></th>{cells}</tr>'
     journey = (f'<div class="scroll" tabindex="0" role="region" aria-label="Journey, side by side"><table class="journey"><thead><tr><td></td>'
                + "".join(f'<th scope="col"><i>{i + 1}</i>{e(s)}</th>' for i, s in enumerate(steps)) + f"</tr></thead><tbody>{rows}</tbody></table></div>")
@@ -231,7 +246,10 @@ def main(argv):
     if bad:
         print("error: " + "; ".join(bad), file=sys.stderr); return 1
     out = argv[2] if len(argv) > 2 else os.path.splitext(argv[1])[0] + ".html"
-    page = render(a, os.path.dirname(os.path.abspath(argv[1])))
+    base = os.path.dirname(os.path.abspath(argv[1]))
+    absent = [screen_id(s) for s in a.get("screens", []) if not has_image(s, base)]
+    if absent: print("WARN no downloaded image for: " + ", ".join(absent) + ". Run fetch_images.py first.", file=sys.stderr)
+    page = render(a, base)
     with open(out, "w", encoding="utf-8") as f: f.write(page)
     print(f"wrote {out} ({len(page) // 1024} KB)")
     return 0

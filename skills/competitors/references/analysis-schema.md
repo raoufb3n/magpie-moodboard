@@ -1,5 +1,7 @@
 # analysis.json
 
+The shape, cut to one competitor. A real file needs at least two, and `examples/sample-analysis/analysis.json` is a complete one.
+
 ```json
 {
   "title": "How three wallets handle sending money",
@@ -32,14 +34,14 @@
 
 | Field | Values |
 |---|---|
-| `competitors[].id` | lowercase, used everywhere else |
-| `screens[].step` | position in `steps`, starting at 0. One screen per competitor and step |
+| `competitors[].id` | lowercase, unique, used everywhere else |
+| `screens[].step` | position in `steps`, starting at 0. At most one screen per competitor and step; leave the others out |
 | `screens[].platform` | `ios`, `android` or `web`. Without it, wide images count as web |
 | `screens[].image_url` | what `fetch_images.py` downloads. It adds `local_path`; a user's own image needs only `local_path`, inside the analysis folder |
 | `screens[].source_url` | the page at the source (`mobbin_url`, `refero_url`, the finalized Lazyweb `url`) |
-| `marks[].x`, `y` | percent of the whole image, 0 to 100 |
+| `marks[].x`, `y` | percent of the whole image, 0 to 100. A finding with `screen` evidence needs a mark on a screen of its own competitor |
 | `patterns[].seen` | `yes`, `partial`, `no` or `unknown` per competitor. Left out means `unknown` |
-| `patterns[].verdict` | `standard`, `edge`, `gap` or `check`. `gap` is refused while any competitor is `unknown` |
+| `patterns[].verdict` | `standard`, `edge`, `gap` or `check`. `gap` is refused while any competitor is `unknown`, or when one is `yes` |
 | `findings[].ref` | a letter and a number: `W1`.. for weak points, `S1`.. for strengths |
 | `findings[].kind` | `weak` or `strong` |
 | `findings[].severity` | `high`, `medium`, `low`, or `null` for a strength |
