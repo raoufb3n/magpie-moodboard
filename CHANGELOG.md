@@ -3,6 +3,16 @@
 All notable changes to Magpie. Versions match `version` in `.claude-plugin/plugin.json`; bump it with every
 release so installed copies update (`claude plugin update magpie-moodboard@magpie-plugins`).
 
+## Unreleased
+
+### Added
+- **Pinterest and graphic design boards.** Magpie now works for identity, poster, packaging, editorial and social briefs.
+  - `/magpie-moodboard:moodboard ... --images <folder>` adds a folder of pins (or any images) the user saved to the board,
+    through the new `scripts/import_images.py`. It skips duplicates, flags thumbnails and unusable formats, and on macOS recovers the pin link the browser recorded.
+  - Pinterest is its own source in the board filters, the detail view and the Figma board.
+  - New `print` platform, `image` item type and graphic design playbook, with Pinterest searches for the user to run.
+  - Magpie never contacts Pinterest, whose terms forbid automated access. The directory edition is unchanged.
+
 ## 0.8.0 - 2026-12-25
 
 ### Added

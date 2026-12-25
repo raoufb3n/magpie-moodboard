@@ -21,15 +21,16 @@ import json, os, re, struct, sys, urllib.error, urllib.request
 
 MAX_SCRIPT = 24000  # keep each script under Claude Code's Bash output cap
 SECTION_GAP = 200
-SOURCES = {"mobbin": "Mobbin", "refero": "Refero", "lazyweb": "Lazyweb", "awwwards": "Awwwards", "user": "Your find"}
+SOURCES = {"mobbin": "Mobbin", "refero": "Refero", "lazyweb": "Lazyweb", "awwwards": "Awwwards", "pinterest": "Pinterest", "user": "Your find"}
 SOURCE_CHIP = {  # background, text
     "mobbin": ("#ECEEFF", "#3A3FD4"), "refero": ("#FFF0E3", "#A9500C"), "lazyweb": ("#E5F6EC", "#13774A"),
-    "awwwards": ("#EDEDED", "#1F1F1F"), "user": ("#F3ECFF", "#6A2FBE"),
+    "awwwards": ("#EDEDED", "#1F1F1F"), "pinterest": ("#FFE9EA", "#B0001A"),
+    "user": ("#F3ECFF", "#6A2FBE"),
 }
-TYPES = {"screen": "Screen", "flow": "Flow", "section": "Section", "style": "Style"}
-PLATFORMS = {"ios": "iOS", "web": "Web", "android": "Android"}
+TYPES = {"screen": "Screen", "flow": "Flow", "section": "Section", "style": "Style", "image": "Image"}
+PLATFORMS = {"ios": "iOS", "web": "Web", "android": "Android", "print": "Print and brand"}
 # card width, max columns, min columns, max image height / width, default ratio when size is unknown
-LAYOUT = {"ios": (320, 6, 3, 2.3, 2.1667), "web": (560, 3, 2, 0.8, 0.625)}
+LAYOUT = {"ios": (320, 6, 3, 2.3, 2.1667), "web": (560, 3, 2, 0.8, 0.625), "print": (400, 5, 3, 2.3, 1.4)}
 GAP = 24
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
@@ -101,12 +102,13 @@ def load(board_path):
     return board, base, tokens
 
 def board_platform(board):
-    return "web" if board.get("platform") == "web" else "ios"
+    p = board.get("platform")
+    return p if p in LAYOUT else "ios"
 
 def item_platform(board, it):
     if it.get("source") == "awwwards": return "web"
     p = it.get("platform") or board.get("platform")
-    return "web" if p == "web" else "ios"
+    return p if p in LAYOUT else "ios"
 
 def grid(board):
     bp = board_platform(board)
@@ -119,8 +121,9 @@ def card_width(board, it):
     bp, cw, _ = grid(board)
     ip = item_platform(board, it)
     if ip == bp: return cw
-    if bp == "ios": return 2 * cw + GAP          # a website inside a phone board spans two columns
-    return (cw - GAP) // 2                       # a phone screen inside a web board takes half a column
+    if ip == "web": return 2 * cw + GAP          # a website inside a phone or print board spans two columns
+    if bp == "web": return (cw - GAP) // 2       # a phone screen or a poster inside a web board takes half a column
+    return cw
 
 def date_label(s):
     m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", str(s or ""))

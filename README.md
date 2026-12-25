@@ -7,8 +7,8 @@
 
 <p align="center"><a href="https://magpiemoodboard.tech/"><strong>magpiemoodboard.tech</strong></a> · the Magpie Moodboard plugin and skill for Claude Code</p>
 
-Magpie Moodboard is a Claude Code plugin for design research. It searches real UI references through **your own** Mobbin,
-Refero, Lazyweb and Awwwards connections and does two jobs:
+Magpie Moodboard is a Claude Code plugin for design research. It searches real UI and graphic design references
+through **your own** Mobbin, Refero, Lazyweb and Awwwards connections and does two jobs:
 
 - **Moodboard**: turns a project brief into a curated board, with a "what to borrow" note on every tile and a design
   direction you can hand to code generation.
@@ -20,6 +20,12 @@ Both make a private interactive page on your computer, and both can go to Figma.
 ```
 /magpie-moodboard:moodboard fintech wallet for freelancers, ios, trust-forward, Arabic RTL, 16 refs
 /magpie-moodboard:competitors sending money in a wallet app, against Wise, Revolut and PayPal
+```
+
+Graphic designers can start from Pinterest: save the pins you like into a folder and point Magpie at it.
+
+```
+/magpie-moodboard:moodboard packaging for a specialty coffee roaster, print, warm and tactile --images ~/Desktop/coffee-pins
 ```
 
 You can also just ask in plain words ("make me a moodboard for a ride-hailing app", "how do other wallets handle sending
@@ -105,6 +111,7 @@ The answer is saved once. Change it any time with `/magpie-moodboard:sources`.
 | Awwwards | None | Award-winning websites for web moodboards (runs locally through `npx`); not used in competitor analyses |
 | Mobbin | **Your own paid plan** | Real app screens, flows and website sections |
 | Refero | **Your own paid plan** | Screens with colour and font metadata, flows, style guides |
+| Pinterest | None for Magpie | Pins **you** saved to a folder: posters, identity, packaging, editorial, illustration |
 | Your own files and links | None | Anything you already collected |
 
 This plugin includes no access to Mobbin or Refero; each user brings their own account and sign-in.
@@ -179,10 +186,12 @@ Boards and competitor analyses are private working files. Every service restrict
 - Refero's terms allow its content in moodboards and design files for your own and client work, but not redistribution, and
   forbid sharing accounts. See [Refero's terms](https://doc.refero.design/legal/terms-of-use).
 - Lazyweb and Awwwards screenshots remain the property of their owners; Awwwards material is for personal inspiration.
-- Pinterest, Dribbble and Behance are not scraped; bring your own finds as user-provided items.
+- Pinterest, Dribbble and Behance are not scraped. [Pinterest's terms](https://policy.pinterest.com/en/terms-of-service)
+  forbid automated access, and its [developer guidelines](https://policy.pinterest.com/en/developer-guidelines) forbid
+  storing what the API returns. Magpie never contacts Pinterest: it reads the images you saved, on your disk.
 - Never put an access token in this repo; sign in through OAuth with `/mcp`.
 
-Mobbin, Refero, Lazyweb and Awwwards are trademarks of their owners. This plugin is independent and is not affiliated
+Mobbin, Refero, Lazyweb, Awwwards and Pinterest are trademarks of their owners. This plugin is independent and is not affiliated
 with or endorsed by them. This is not legal advice.
 
 ## Local test without MCP
@@ -198,7 +207,7 @@ python3 skills/competitors/scripts/figjam_board.py script examples/sample-analys
 
 ## Roadmap
 1. Phase 1 (shipped): Mobbin, Refero, Lazyweb and Awwwards sources, HTML board with a Collage view, DESIGN.md/tokens, PNG and Figma export, competitor analysis with FigJam export
-2. Phase 2: Codex manifest, own-Pinterest-boards import, pattern/trend counts
+2. Phase 2: Codex manifest, pattern/trend counts
 3. Phase 3: Arabic/RTL and MENA pattern pack built from your own captures
 
 MIT licensed.

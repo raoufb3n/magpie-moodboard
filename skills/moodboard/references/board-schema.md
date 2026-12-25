@@ -57,11 +57,13 @@ cut (only captures longer than 1:3.3, such as full-page scrolls, are trimmed fro
 section is steered onto a larger tile. Set `"feature": true` on an item to give it a larger tile, or
 `"feature": false` to keep a section's first item small.
 
-`type` is one of `screen`, `flow`, `section`, `style`. For flows, put the first screen preview in `image_url` and list
+`type` is one of `screen`, `flow`, `section`, `style`, `image` (a poster, logo, package, layout or other finished piece). For flows, put the first screen preview in `image_url` and list
 step names in `caption`. Items without an image are rendered as text tiles (useful for style entries).
 `local_path` is filled by `scripts/fetch_images.py`; `render_board.py` prefers it over `image_url`.
 
-`source` is `mobbin`, `refero`, `lazyweb`, `awwwards` or `user`. Lazyweb has no public page per screen, so every Lazyweb item uses the
+`platform` is `ios`, `web`, `android` or `print` (graphic design: identity, posters, packaging, editorial, social).
+
+`source` is `mobbin`, `refero`, `lazyweb`, `awwwards`, `pinterest` or `user`. Lazyweb has no public page per screen, so every Lazyweb item uses the
 finalized Agentic Search `url` (private to the user's Lazyweb account) as `source_url`, keeps the app name in `title`, and
 uses `id: "lazyweb-<result_ref suffix>"` (for `screens:5cb2e09…` the id is `lazyweb-5cb2e09…`). Lazyweb image URLs are
 signed and long-lived, but still run `fetch_images.py` so the board does not depend on them.
@@ -70,6 +72,10 @@ Awwwards items are whole websites: `type` is `section` (a landing page or one of
 direction only), `platform` is `web`, `id` is `awwwards-<slug>`, `source_url` is `https://www.awwwards.com/sites/<slug>`,
 `image_url` is the `ogImage` from `get_site_details`, and `caption` names the live site URL and the award with its jury
 score when one is reported.
+
+Pinterest items are pins the user saved to a folder, added by `scripts/import_images.py`: `id` is
+`pinterest-<content hash>`, `type` is `image`, and `local_path` is already set, so they have no `image_url`. `source_url`
+is the page of the pin itself (`https://www.pinterest.com/pin/<pin number>/`), never built from the content hash; leave it out when it is unknown.
 
 ## DESIGN.md template (hand this to code generation)
 

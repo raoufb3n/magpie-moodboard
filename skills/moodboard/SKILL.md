@@ -1,8 +1,8 @@
 ---
 name: moodboard
-argument-hint: <project type or path to brief/PRD> [--platform web|ios] [--count 16] [--figma] [--png]
-allowed-tools: Bash(python3 *sources_config.py*), Bash(python3 *fetch_images.py*), Bash(python3 *render_board.py*), Bash(python3 *figma_board.py*), Bash(python3 *export_png.py*), mcp__plugin_magpie-moodboard_lazyweb__authenticate, mcp__plugin_magpie-moodboard_mobbin__authenticate, mcp__plugin_magpie-moodboard_refero__authenticate, Bash(claude mcp login plugin:magpie-moodboard:lazyweb), Bash(claude mcp login lazyweb), Read(~/.claude/plugins/cache/*/magpie-moodboard/**)
-description: Build a design moodboard from a project brief. Use when the user asks for a moodboard, references, inspiration, "what should this app/page look like", or gives a project type or PRD and wants real UI references. Pulls real screens, flows, sections and styles from the user's own Mobbin, Refero, Lazyweb and Awwwards MCP connections, curates them, extracts palette/type/density into DESIGN.md + tokens, and writes a local HTML board (optionally a PNG image and an organized Figma board).
+argument-hint: <project type or path to brief/PRD> [--platform web|ios|print] [--count 16] [--images <folder>] [--figma] [--png]
+allowed-tools: Bash(python3 *sources_config.py*), Bash(python3 *fetch_images.py*), Bash(python3 *import_images.py*), Bash(python3 *render_board.py*), Bash(python3 *figma_board.py*), Bash(python3 *export_png.py*), mcp__plugin_magpie-moodboard_lazyweb__authenticate, mcp__plugin_magpie-moodboard_mobbin__authenticate, mcp__plugin_magpie-moodboard_refero__authenticate, Bash(claude mcp login plugin:magpie-moodboard:lazyweb), Bash(claude mcp login lazyweb), Read(~/.claude/plugins/cache/*/magpie-moodboard/**)
+description: Build a design moodboard from a project brief. Use when the user asks for a moodboard, references, inspiration, "what should this app/page look like", or gives a project type or PRD and wants real references, for UI or for graphic design (logo, branding, poster, packaging, editorial, social). Pulls real screens, flows, sections and styles from the user's own Mobbin, Refero, Lazyweb and Awwwards MCP connections, adds Pinterest pins and other images the user saved to a folder, curates them, extracts palette/type/density into DESIGN.md + tokens, and writes a local HTML board (optionally a PNG image and an organized Figma board).
 ---
 
 # Moodboard
@@ -19,15 +19,42 @@ that code generation and Figma work can use. The product is **curation and synth
 | Refero MCP | `refero_search_screens`, `refero_search_flows`, `refero_search_styles`, `refero_get_style`, `refero_get_screen`, `refero_get_similar_screens`, `refero_get_screen_image`, `refero_search_site`, `refero_search_app` | Screens with hex colors/fonts/patterns metadata, flows, and style guides (visual direction) |
 | Lazyweb MCP (free) | Code mode: `lazyweb_discover_tools` (read a schema), then `lazyweb_execute` running `await tools.lazyweb_search_screens(...)`, `tools.lazyweb_search_flows(...)`, `tools.lazyweb_agentic_search_finalize(...)` | Free fallback or extra source: mobile and desktop screens and flows, strong on fintech/crypto, mostly US apps and dark themes |
 | Awwwards MCP (free, local) | `list_categories`, `search_sites`, `get_site_details`, `get_site_elements`, `search_elements`, `get_collections` | Award-winning websites (web only): landing pages, marketing sites, visual direction with jury scores, palettes and design elements. No phone app screens |
-| User-provided | Files, URLs, pasted images | Anything the user already collected (Pinterest/Dribbble/Behance finds go here, supplied by the user) |
+| Pinterest (saved by the user) | `scripts/import_images.py` on a folder of saved pins | Graphic design: identity, posters, packaging, editorial, illustration, and any visual direction. See **Pinterest and saved images** |
+| User-provided | Files, URLs, pasted images | Anything else the user already collected (Dribbble/Behance finds go here, supplied by the user) |
 
 Use whichever MCPs are connected; Mobbin, Refero, Lazyweb and Awwwards are all optional and the board can be built from any one of them.
 Lazyweb is free, so it is the default when the user has no paid plan, and the fallback when a paid source returns a plan or
 subscription error. If a Lazyweb search returns text but no image URLs, tell the user it cannot feed a board and use another source.
 Awwwards is free and needs no account: add it to every **web** board (landing pages, marketing and brand sites) for whole-page
-visual direction; skip it for `ios` boards unless the brief also has a marketing site.
-If none of the four are usable, stop and tell the user how to connect them (see **Connection problems** below). Never
-run a source's own install script (for example `curl ... | sh`) from this skill; tell the user instead. Never scrape Pinterest, Dribbble or Behance, and do not try other routes to their content.
+visual direction, and to `print` boards for palette and type direction only; skip it for `ios` boards unless the brief also has a marketing site.
+If none of the four are usable and the user has no saved images either, stop and tell the user how to connect them (see **Connection problems** below). Never
+run a source's own install script (for example `curl ... | sh`) from this skill; tell the user instead. Never scrape Pinterest, Dribbble or Behance, and do not try other routes to their content: Pinterest
+pins come in only as images the user saved.
+
+## Pinterest and saved images
+
+Pinterest forbids automated access, and its API rules forbid storing what the API returns, which a board has to do. So
+the user picks and saves the pins, and Magpie does the rest. Never open, search or fetch a Pinterest page or image
+yourself, with any tool, including a browser, a scraper MCP or a pasted pin link; a link is only kept as the source.
+
+Use this when the request has `--images <folder>`, names a folder or mentions Pinterest, and for every graphic design
+brief (`print`).
+1. **Folder given:** run
+   `python3 "${CLAUDE_PLUGIN_ROOT}/skills/moodboard/scripts/import_images.py" "<folder>" moodboard/<slug>/board.json --source pinterest`
+   (use `--source user` when the images are not from Pinterest). It copies the images into `assets/`, creates
+   `board.json` if needed, and adds one item per image to a "Saved images" section. Images already there are skipped.
+2. **No folder yet:** give 4-6 ready-to-use Pinterest searches for the brief (see the graphic design playbook) and say:
+   "Open each pin you like, choose Download image, and put them in one folder. Then give me the folder." Ask with
+   AskUserQuestion: "Do you have saved pins for this board?" with "Yes, I'll give you the folder" and "Continue without
+   Pinterest". It does not count toward the two intake questions. In a headless run, continue without Pinterest.
+3. **Curate:** Read every imported file, then replace its placeholder `title`, write its `take` and `caption`, and move it
+   from "Saved images" into a named cluster. The user chose these, so say why when you leave one out. Delete the emptied
+   section and the assets of rejected items.
+4. **Source links:** on a Mac the script often recovers the pin link by itself. When some are missing, say so once and
+   offer to add links the user pastes. Leave `source_url` out rather than guess it. Name the designer or studio only when
+   the image or the user says who it is.
+5. If the script lists low-resolution or unusable files, pass that on in one line. If it added nothing and the board is
+   empty, say why and ask for another folder before going on.
 
 ## First run: which sources to use
 
@@ -117,9 +144,9 @@ try again.
 ## Workflow
 
 ### 1. Intake (max two questions, otherwise assume and state assumptions)
-Read flags from the request: `--platform web|ios`, `--count N` (default 16), `--figma`, `--no-figma`, `--png`,
+Read flags from the request: `--platform web|ios|print`, `--count N` (default 16), `--images <folder>`, `--figma`, `--no-figma`, `--png`,
 `--no-png`.
-Collect: project type or brief (read the PRD/brief file if a path is given), platform (`web` or `ios`), audience and
+Collect: project type or brief (read the PRD/brief file if a path is given), platform (`web`, `ios`, or `print` for graphic design), audience and
 market (flag RTL/Arabic if relevant), tone in plain words, desired count (default 16), and any export settled below.
 If the user gave enough, do not ask: write the assumptions in one line and proceed.
 
@@ -287,6 +314,8 @@ open question or risk. Do not re-list every reference.
   app/site name on every tile. Do not publish boards, upload them to public hosting, or bundle third-party images into
   a repository, template or deliverable shared with other people. Say this in one line when the user asks to share:
   share the links and the DESIGN.md instead, or let the other person run the skill under their own account.
+- **Pins belong to their makers.** Pinterest images are usually third-party work: use them as direction, never as artwork in
+  the deliverable, and never hide or restyle them on the board.
 - **Terms differ by source.** Mobbin restricts caching and re-hosting its content, so treat downloaded Mobbin images as transient personal research and never share them. Refero allows its content in moodboards and design files for the user's own and client work, but not redistribution. Say so in one line when the user asks to share or publish a board.
 - **No caching beyond the working folder.** Do not build a standing library of downloaded references. Re-fetch per board.
 - **Show access errors verbatim.** If a tool returns an access, plan-limit or AI-credit error (Mobbin does this), show the
