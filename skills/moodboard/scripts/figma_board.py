@@ -401,8 +401,8 @@ def collage_data(board, base, tokens, page_id=None):
             "key": [[ref, f'{it["title"]} · {it["src"]}', it["url"]] for ref, it in items.items()]}
 
 
-def post_images(files, uploads_path):
-    """POST each {id: image path} to its upload URL from uploads_path, then delete that file."""
+def post_images(files, uploads_path, method="POST", limit=10 * 1024 * 1024):
+    """Send each {id: image path, or (type, function that returns the bytes)} to its upload URL from uploads_path, then delete that file."""
     with open(uploads_path, encoding="utf-8") as f:
         pairs = json.load(f)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -413,11 +413,14 @@ def post_images(files, uploads_path):
         url = str(p.get("url") or "")
         if not path or not url.startswith("https://"):
             failed.append(f"{pid}: no local image or bad URL"); continue
-        with open(path, "rb") as f: data = f.read()
-        if len(data) > 10 * 1024 * 1024:
-            failed.append(f"{pid}: over Figma's 10 MB limit"); continue
-        req = urllib.request.Request(url, data=data, method="POST",
-                                     headers={"Content-Type": mime(path) or "application/octet-stream", "User-Agent": "magpie-moodboard/0.4"})
+        if isinstance(path, tuple): kind, data = path[0], path[1]()
+        else:
+            kind = mime(path)
+            with open(path, "rb") as f: data = f.read()
+        if len(data) > limit:
+            failed.append(f"{pid}: over the {limit // 1000000} MB limit"); continue
+        req = urllib.request.Request(url, data=data, method=method,
+                                     headers={"Content-Type": kind or "application/octet-stream", "User-Agent": "magpie-moodboard/0.4"})
         try:
             with urllib.request.urlopen(req, timeout=60, context=ctx) as r:
                 r.read(); ok += 1
