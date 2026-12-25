@@ -117,8 +117,27 @@ Magpie's Lazyweb entry names a registered OAuth app ("Magpie", a public client w
 
 The plugin writes `moodboard/.gitignore` so `assets/`, `board.html`, `board.png`, `collage.png` and temporary Figma upload links stay out of git.
 
+## Competitor analysis
+
+```
+/magpie-moodboard:competitors sending money in a wallet app, against Wise, Revolut and PayPal
+```
+
+For product designers: Magpie compares how 3-5 products handle one journey, using screens from Mobbin, Refero, Lazyweb and your
+own screenshots, plus public reviews and help pages. You get `analysis.html` in `./moodboard/<slug>/`, one private interactive page with:
+- **Where you can win**: a few changes for your product, each tied to the findings behind it
+- **The journey side by side**: real screens, step by step, with marks on what works and what gets in the way
+- **Shared patterns and gaps**: what users will expect, what sets one product apart, and what nobody does
+- **Findings**: weak points and strengths, each with its evidence
+
+Every finding needs evidence, and something Magpie did not find on a screen is shown as "Not seen", never as missing.
+
+With the Figma MCP connected it also becomes a **FigJam board**: the journey with numbered pins, an editable pattern table
+and a sticky note per finding, ready for a team session. Add `--figjam`, or use **Send to FigJam** on the page.
+
 ## Privacy and data flow
 - Searches go to the MCP servers you connected (Mobbin, Refero, Lazyweb, Awwwards) under your own accounts.
+- A competitor analysis also uses Claude's web search for public reviews and help pages.
 - Reference images are **downloaded from those services' image hosts to your disk** (`assets/`), once per board.
   Mobbin image links expire after 30 days, which is why they are downloaded.
 - Your source choice is stored in the plugin's data folder on your machine (`config.json`). Nothing else is stored or sent by this plugin.
@@ -148,6 +167,8 @@ python3 skills/moodboard/scripts/figma_board.py plan examples/sample-board.json
 python3 skills/moodboard/scripts/export_png.py examples/sample-board.json /tmp/board.png
 python3 skills/moodboard/scripts/export_png.py examples/sample-board.json /tmp/collage.png --view collage
 python3 skills/moodboard/scripts/figma_board.py script examples/sample-board.json collage
+python3 skills/competitors/scripts/render_analysis.py examples/sample-analysis/analysis.json /tmp/analysis.html
+python3 skills/competitors/scripts/figjam_board.py script examples/sample-analysis/analysis.json start
 ```
 
 ## Roadmap

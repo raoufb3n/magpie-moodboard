@@ -12,6 +12,14 @@ release so installed copies update (`claude plugin update magpie-moodboard@magpi
   - Pinterest is its own source in the board filters, the detail view and the Figma board.
   - New `print` platform, `image` item type and graphic design playbook, with Pinterest searches for the user to run.
   - Magpie never contacts Pinterest, whose terms forbid automated access. The directory edition is unchanged.
+- **Competitor analysis**, for product designers: `/magpie-moodboard:competitors` compares how 3-5 products handle one
+  journey and writes `analysis.html`: opportunities, the journey side by side with marked screens, a pattern table and
+  findings. Every finding needs evidence, and an open gap is refused while any competitor has not been checked.
+- **FigJam export** of the analysis: screens with numbered pins, an editable table and a sticky note per finding, in a
+  new or an existing board.
+
+### Changed
+- `fetch_images.py` also downloads the screens of an `analysis.json`.
 
 ## 0.7.0 - 2026-12-08
 

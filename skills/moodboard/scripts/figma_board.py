@@ -404,33 +404,37 @@ def collage_data(board, base, tokens, page_id=None):
             "key": [[ref, f'{it["title"]} · {it["src"]}', it["url"]] for ref, it in items.items()]}
 
 
-def upload(board_path, uploads_path):
-    board, base, _ = load(board_path)
-    files = {c["id"]: c for s in cards(board, base) for c in s["items"] if c.get("img")}
+def post_images(files, uploads_path):
+    """POST each {id: image path} to its upload URL from uploads_path, then delete that file."""
     with open(uploads_path, encoding="utf-8") as f:
         pairs = json.load(f)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from fetch_images import ssl_context
     ctx, ok, failed = ssl_context(), 0, []
     for p in pairs:
-        c = files.get(str(p.get("id")))
+        pid, path = str(p.get("id")), files.get(str(p.get("id")))
         url = str(p.get("url") or "")
-        if not c or not url.startswith("https://"):
-            failed.append(f"{p.get('id')}: no local image or bad URL"); continue
-        data = open(c["file"], "rb").read()
+        if not path or not url.startswith("https://"):
+            failed.append(f"{pid}: no local image or bad URL"); continue
+        with open(path, "rb") as f: data = f.read()
         if len(data) > 10 * 1024 * 1024:
-            failed.append(f"{c['id']}: over Figma's 10 MB limit"); continue
+            failed.append(f"{pid}: over Figma's 10 MB limit"); continue
         req = urllib.request.Request(url, data=data, method="POST",
-                                     headers={"Content-Type": mime(c["file"]), "User-Agent": "magpie-moodboard/0.4"})
+                                     headers={"Content-Type": mime(path) or "application/octet-stream", "User-Agent": "magpie-moodboard/0.4"})
         try:
             with urllib.request.urlopen(req, timeout=60, context=ctx) as r:
                 r.read(); ok += 1
         except (urllib.error.URLError, OSError) as e:
-            failed.append(f"{c['id']}: {e}")
+            failed.append(f"{pid}: {e}")
     if not failed:
         os.remove(uploads_path)  # upload URLs are single-use; do not leave them on disk
     print(json.dumps({"uploaded": ok, "failed": failed}, ensure_ascii=False))
     return 0 if not failed else 1
+
+
+def upload(board_path, uploads_path):
+    board, base, _ = load(board_path)
+    return post_images({c["id"]: c["file"] for s in cards(board, base) for c in s["items"] if c.get("img")}, uploads_path)
 
 
 def main(argv):
