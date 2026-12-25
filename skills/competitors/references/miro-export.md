@@ -14,7 +14,8 @@ Nothing already on a board is changed.
 ## Requirements
 
 - The official Miro MCP server (ToolSearch `miro canvas image upload`; the full names differ between setups) with
-  `canvas_create_from_svg`, `canvas_update_from_svg`, `image_get_upload_url` and `image_create`.
+  `board_create`, `canvas_get_canvas_composer_skill`, `canvas_search`, `canvas_create_from_svg`, `canvas_update_from_svg`,
+  `canvas_read_as_svg`, `image_get_upload_url` and `image_create`. If one is missing, say so before you start.
 - Before the first `canvas_*` call, call `canvas_get_canvas_composer_skill` once without arguments, as Miro asks. The script
   already follows Miro's format, so skip its design steps, and do not restyle or rewrite what the script prints. Read its
   long `step` "dsl" only if Miro refuses a document.
@@ -40,7 +41,7 @@ each command as its own Bash call. Pass each printed document on **exactly as pr
       about six at a time, through step 3 below.
    2. Write `moodboard/<slug>/miro-uploads.json` as `[{"id": "<id>", "url": "<upload_url>"}, ...]`, copying each link whole,
       then run `python3 "S" upload A moodboard/<slug>/miro-uploads.json`. It sends the images and deletes that file. If some
-      fail, get new links for those once.
+      fail, it leaves only those in the file: get a new link for each, replace the old ones, and run it once more.
    3. For each uploaded screen, call `image_create` with `miro_url` `B` and its `token` as `image_token`.
 5. **Pins**, after all images, because new items land on top. `python3 "S" svg A pins --in F`, then `canvas_update_from_svg`.
    Skip it when `plan` says 0 pins.

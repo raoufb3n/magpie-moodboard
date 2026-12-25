@@ -97,9 +97,9 @@ Aim for 6-12 findings, spread over the competitors. Two or three strong ones for
 - **Asked for already** (`--figjam`, `--miro`, or in words): make it, without asking again whether to. For Miro, still ask which
   board, unless the user gave a link or said "new".
 - **Otherwise**, look at what is connected: Figma when ToolSearch `use_figma upload_assets create_new_file` finds all three,
-  Miro when ToolSearch `miro canvas_create_from_svg image_get_upload_url` finds both. If at least one is, ask once with
+  Miro when it finds every tool listed under Requirements in `C/references/miro-export.md`. If at least one is, ask once with
   AskUserQuestion: "Your analysis is ready. Want it as a team board too?" offering only the connected ones, plus "No, the
-  page is enough". Then ask whether to use a new board or an existing one (ask for its link).
+  page is enough". Only if they choose a board, ask whether to use a new board or an existing one (ask for its link).
 - **Before a new Miro board**, say in that question that on a plan with a board limit, Miro can make the user's oldest board
   view-only. Never create one without a clear "new board" answer.
 - If nothing is connected, say nothing, unless the user asked for a board: then say which app is not connected.

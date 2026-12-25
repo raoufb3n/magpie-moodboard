@@ -200,8 +200,8 @@ python3 skills/competitors/scripts/miro_board.py svg examples/sample-analysis/an
 ```
 
 ## Roadmap
-1. Phase 1 (shipped): Mobbin, Refero, Lazyweb and Awwwards sources, HTML board with a Collage view, DESIGN.md/tokens, PNG and Figma export, competitor analysis with FigJam and Miro export
-2. Phase 2: Codex manifest, own-Pinterest-boards import, pattern/trend counts
+1. Phase 1 (shipped): Mobbin, Refero, Lazyweb and Awwwards sources, HTML board with a Collage view, DESIGN.md/tokens, PNG and Figma export, competitor analysis with FigJam export
+2. Phase 2: Miro export, Codex manifest, own-Pinterest-boards import, pattern/trend counts
 3. Phase 3: Arabic/RTL and MENA pattern pack built from your own captures
 
 MIT licensed.

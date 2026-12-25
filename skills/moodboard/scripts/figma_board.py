@@ -402,12 +402,14 @@ def collage_data(board, base, tokens, page_id=None):
 
 
 def post_images(files, uploads_path, method="POST", limit=10 * 1024 * 1024):
-    """Send each {id: image path, or (type, function that returns the bytes)} to its upload URL from uploads_path, then delete that file."""
+    """Send each {id: image path, or (type, function that returns the bytes)} to its upload URL from uploads_path, then delete that file.
+
+    When some fail, the file keeps only those: upload URLs are single-use, so they need new ones."""
     with open(uploads_path, encoding="utf-8") as f:
         pairs = json.load(f)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from fetch_images import ssl_context
-    ctx, ok, failed = ssl_context(), 0, []
+    ctx, ok, failed, sent = ssl_context(), 0, [], set()
     for p in pairs:
         pid, path = str(p.get("id")), files.get(str(p.get("id")))
         url = str(p.get("url") or "")
@@ -423,11 +425,13 @@ def post_images(files, uploads_path, method="POST", limit=10 * 1024 * 1024):
                                      headers={"Content-Type": kind or "application/octet-stream", "User-Agent": "magpie-moodboard/0.4"})
         try:
             with urllib.request.urlopen(req, timeout=60, context=ctx) as r:
-                r.read(); ok += 1
+                r.read(); ok += 1; sent.add(pid)
         except (urllib.error.URLError, OSError) as e:
             failed.append(f"{pid}: {e}")
     if not failed:
         os.remove(uploads_path)  # upload URLs are single-use; do not leave them on disk
+    else:
+        with open(uploads_path, "w", encoding="utf-8") as f: json.dump([p for p in pairs if str(p.get("id")) not in sent], f)
     print(json.dumps({"uploaded": ok, "failed": failed}, ensure_ascii=False))
     return 0 if not failed else 1
 

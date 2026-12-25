@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "..", "moodboard", "scripts")]
 from figjam_board import finding_parts, pattern_data, screens, start_data
 from figma_board import image_size, mime, post_images
-from render_analysis import check
+from render_analysis import check, local_image, screen_id
 from render_board import e
 
 MAX_SVG = 200000             # canvas_create_from_svg limit
@@ -30,6 +30,7 @@ MAX_IMAGE = 6000000          # image_get_upload_url limit, in bytes
 PAD, GAP, HEAD = 64, 64, 144  # HEAD: from the top of a frame to its content
 NAME_W, PHONE_W, PIN = 280, 300, 48
 NOTE_W, NOTE_H = 480, 312
+PATTERN_W, CELL_W, VERDICT_W = 420, 150, 220  # smallest pattern name and cell, and the last column
 INK, BODY = "#1a1a1a", "#595959"
 SEEN_FILL = {"yes": "#adf0c7", "partial": "#fff6b6", "no": "#ffc6c6", "unknown": "#ffffff"}
 
@@ -125,8 +126,8 @@ def journey(d, width):
 
 def patterns(a, width):
     d = pattern_data(a)
-    n, last = len(d["head"]) - 2, 220
-    cell = min(240, max(150, (width - PAD * 2 - 420 - last) / n - 16))
+    n, last = len(d["head"]) - 2, VERDICT_W
+    cell = min(240, max(CELL_W, (width - PAD * 2 - PATTERN_W - 16 - last) / n - 16))
     first = width - PAD * 2 - last - n * (cell + 16) - 16
     xs = [PAD + first + 16 + i * (cell + 16) for i in range(n)] + [width - PAD - last]
     y, out = HEAD, [text(d["head"][0], PAD, HEAD, first, 16, True, BODY)]
@@ -159,7 +160,8 @@ def layout(a, base):
     """Every section with its y, from top to bottom, and the image boxes inside the Journey frame."""
     d = start_data(a, base)
     cols = column_widths(d)
-    width = max(1600, PAD * 2 + NAME_W + sum(cols) + GAP * (len(cols) - 1))
+    width = max(1600, PAD * 2 + NAME_W + sum(cols) + GAP * (len(cols) - 1),
+                PAD * 2 + PATTERN_W + 16 + len(d["comps"]) * (CELL_W + 16) + VERDICT_W)
     main, boxes = journey(d, width)
     parts = [("start", heading(d, width))] + ([("start", opportunities(d, width))] if d["opps"] else []) + [("start", main)]
     if a.get("patterns"): parts.append(("patterns", patterns(a, width)))
@@ -204,7 +206,7 @@ def image_body(s):
     def raw():
         with open(s["file"], "rb") as f: return f.read()
     size = image_size(s["file"])
-    if (kind != "image/webp" and s["keep"] >= 1) or not size or not kind: return kind or "image/png", raw
+    if (kind != "image/webp" and s["keep"] >= 1) or not size: return kind, raw
     def wrapped():
         w, h = size
         src = f"data:{kind};base64," + base64.b64encode(raw()).decode()
@@ -232,6 +234,10 @@ def main(argv):
     if bad:
         print("error: " + "; ".join(bad), file=sys.stderr); return 1
     base = os.path.dirname(os.path.abspath(args[1]))
+    odd = [s for s in a.get("screens", []) if local_image(s, base) and not mime(local_image(s, base))]
+    if odd:
+        print("WARN left out, not a PNG, JPEG, GIF or WebP file: " + ", ".join(screen_id(s) for s in odd) + ". Convert it and update local_path.", file=sys.stderr)
+        for s in odd: s["local_path"] = ""
     shots = {s["id"]: s for s in screens(a, base)}
     sections, boxes, width, total = layout(a, base)
     if args[0] == "plan":
