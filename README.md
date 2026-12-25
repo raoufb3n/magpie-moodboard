@@ -7,15 +7,31 @@
 
 <p align="center"><a href="https://magpiemoodboard.tech/"><strong>magpiemoodboard.tech</strong></a> · the Magpie Moodboard plugin and skill for Claude Code</p>
 
-Magpie Moodboard is a Claude Code plugin that turns a project brief into a curated moodboard of real UI references, with a "what to borrow"
-note on every tile. It searches through **your own** Mobbin, Refero, Lazyweb and Awwwards connections, then writes a
-design direction you can hand to code generation. No backend, no hosted content.
+Magpie Moodboard is a Claude Code plugin for design research. It searches real UI references through **your own** Mobbin,
+Refero, Lazyweb and Awwwards connections and does two jobs:
+
+- **Moodboard**: turns a project brief into a curated board, with a "what to borrow" note on every tile and a design
+  direction you can hand to code generation.
+- **Competitor analysis** (new in 0.8.0): compares how 3-5 products handle one journey, and shows where yours can do
+  better.
+
+Both make a private interactive page on your computer, and both can go to Figma. No backend, no hosted content.
 
 ```
 /magpie-moodboard:moodboard fintech wallet for freelancers, ios, trust-forward, Arabic RTL, 16 refs
+/magpie-moodboard:competitors sending money in a wallet app, against Wise, Revolut and PayPal
 ```
 
-You can also just ask for it in plain words ("make me a moodboard for a ride-hailing app"); the skill picks it up.
+You can also just ask in plain words ("make me a moodboard for a ride-hailing app", "how do other wallets handle sending
+money?"); the right skill picks it up.
+
+| Command | What it does |
+|---|---|
+| `/magpie-moodboard:moodboard` | Builds a [moodboard](#moodboard) from a brief |
+| `/magpie-moodboard:competitors` | Makes a [competitor analysis](#competitor-analysis) of one journey |
+| `/magpie-moodboard:sources` | Shows or changes [which sources Magpie uses](#first-run-choose-your-sources) |
+
+See the [changelog](CHANGELOG.md) for what is new in each version.
 
 ## Install
 
@@ -32,16 +48,25 @@ Installing registers all four MCP servers for you; there is nothing to edit. On 
 sources you want (see below). Needs a recent Claude Code (the one-step form
 `/plugin install magpie-moodboard --marketplace raoufb3n/magpie-moodboard` needs v2.1.275 or later) and Node 22.13+ for the Awwwards source.
 
+### Update
+
+```bash
+claude plugin marketplace update magpie-plugins
+claude plugin update magpie-moodboard@magpie-plugins
+```
+
+Then restart Claude Code, or open a new session in the desktop app.
+
 ### Directory edition
 
 The Anthropic plugin directory only lists plugins that run nothing on your computer, so the directory carries a
 lighter edition from [`directory/magpie-moodboard`](directory/magpie-moodboard). It has the same moodboard workflow
-with Mobbin, Refero and Lazyweb. It has no Awwwards source and no PNG export, and its boards load images from the
-sources' links instead of embedding them. Install from this marketplace (above) for the full edition.
+with Mobbin, Refero and Lazyweb. It has no competitor analysis, no Awwwards source and no PNG export, and its boards load
+images from the sources' links instead of embedding them. Install from this marketplace (above) for the full edition.
 
 ## Sign in to Lazyweb (one time, free)
 
-Lazyweb is free but needs an account. If you are not signed in, `/magpie-moodboard:moodboard` asks right after the sources
+Lazyweb is free but needs an account. If you are not signed in, Magpie asks right after the sources
 question and, if you say yes, opens the Lazyweb sign-in page in your browser for you. You can also sign in yourself
 right after installing:
 
@@ -77,7 +102,7 @@ The answer is saved once. Change it any time with `/magpie-moodboard:sources`.
 | Source | Account | What it adds |
 |---|---|---|
 | Lazyweb | Free account (sign-in through `/mcp`; limits can change) | Mobile and desktop screens and flows, strong on fintech and crypto |
-| Awwwards | None | Award-winning websites for web boards (runs locally through `npx`) |
+| Awwwards | None | Award-winning websites for web moodboards (runs locally through `npx`); not used in competitor analyses |
 | Mobbin | **Your own paid plan** | Real app screens, flows and website sections |
 | Refero | **Your own paid plan** | Screens with colour and font metadata, flows, style guides |
 | Your own files and links | None | Anything you already collected |
@@ -95,7 +120,9 @@ plugin's copy, and moodboard finds the tools by name and capability either way.
 Magpie's Lazyweb entry names a registered OAuth app ("Magpie", a public client with no secret) and a fixed callback port,
 47819. Lazyweb currently rejects Claude Code's default sign-in for MCP servers, and this gets around it.
 
-## What you get (in `./moodboard/<slug>/`)
+## Moodboard
+
+You get, in `./moodboard/<slug>/`:
 - `board.html` - one private, self-contained, interactive board (images embedded, source links on every tile): themed from the board's own palette, click-to-copy colours, search and source filters, save favourites, a detail view with keyboard navigation, and an RTL mirror preview
 - Two views in every `board.html`, switched from the toolbar: **Board** (the interactive board) and **Collage**: every
   reference packed edge to edge, uncropped, on one framed canvas, with lead references on larger tiles. The Collage view
@@ -108,7 +135,7 @@ Magpie's Lazyweb entry names a registered OAuth app ("Magpie", a public client w
 - Optional: `board.png`, one image of the whole board in the same layout as the Figma board, for decks and docs
   (rendered locally by Chrome, Edge, Chromium or Brave in headless mode)
 
-The plugin writes `moodboard/.gitignore` so `assets/`, `board.html`, `board.png`, `collage.png` and temporary Figma upload links stay out of git.
+Magpie writes `moodboard/.gitignore` so `assets/`, `board.html`, `board.png`, `collage.png` and temporary Figma upload links stay out of git.
 
 ## Competitor analysis
 
@@ -123,23 +150,30 @@ own screenshots, plus public reviews and help pages. You get `analysis.html` in 
 - **Shared patterns and gaps**: what users will expect, what sets one product apart, and what nobody does
 - **Findings**: weak points and strengths, each with its evidence
 
+![A sample competitor analysis: three opportunities, then the journey side by side with marks on each screen](assets/competitor-analysis.png)
+
+<p align="center"><em>Sample data: these apps and findings are made up.</em></p>
+
 Every finding needs evidence, and something Magpie did not find on a screen is shown as "Not seen", never as missing.
 
 With the Figma MCP connected it also becomes a **FigJam board**: the journey with numbered pins, an editable pattern table
 and a sticky note per finding, ready for a team session. Add `--figjam`, or use **Send to FigJam** on the page.
 
+`analysis.html`, `analysis.json` and the screenshots stay out of git too.
+
 ## Privacy and data flow
 - Searches go to the MCP servers you connected (Mobbin, Refero, Lazyweb, Awwwards) under your own accounts.
 - A competitor analysis also uses Claude's web search for public reviews and help pages.
-- Reference images are **downloaded from those services' image hosts to your disk** (`assets/`), once per board.
+- Reference images are **downloaded from those services' image hosts to your disk** (`assets/`), once per board or analysis.
   Mobbin image links expire after 30 days, which is why they are downloaded.
 - Your source choice is stored in the plugin's data folder on your machine (`config.json`). Nothing else is stored or sent by this plugin.
 - The `awwwards` server is a community npm package run with `npx` and is pinned to an exact version (`awwwards-mcp@1.22.1`).
   Bump it deliberately after reading its changelog.
 
 ## Terms, boards and trademarks
-Boards are private working files. Every service restricts redistribution of its content, so:
-- Do not publish a board, upload it to public hosting, or commit its images. Share the links and `DESIGN.md` instead.
+Boards and competitor analyses are private working files. Every service restricts redistribution of its content, so:
+- Do not publish a board or an analysis, upload it to public hosting, or commit its images. Share the links and `DESIGN.md` instead.
+- A Figma or FigJam board holds the same third-party screenshots, so keep it within your team.
 - Mobbin's terms restrict caching and re-hosting its content, and cover derivative works. Treat downloaded Mobbin images as
   transient personal research and read [Mobbin's terms](https://mobbin.com/terms) before commercial use.
 - Refero's terms allow its content in moodboards and design files for your own and client work, but not redistribution, and
@@ -163,7 +197,7 @@ python3 skills/competitors/scripts/figjam_board.py script examples/sample-analys
 ```
 
 ## Roadmap
-1. Phase 1 (this): Mobbin + Refero + Lazyweb (free fallback) + Awwwards (web sites), HTML board, DESIGN.md/tokens, Figma export recipe
+1. Phase 1 (shipped): Mobbin, Refero, Lazyweb and Awwwards sources, HTML board with a Collage view, DESIGN.md/tokens, PNG and Figma export, competitor analysis with FigJam export
 2. Phase 2: Codex manifest, own-Pinterest-boards import, pattern/trend counts
 3. Phase 3: Arabic/RTL and MENA pattern pack built from your own captures
 
