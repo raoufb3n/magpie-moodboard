@@ -156,8 +156,10 @@ own screenshots, plus public reviews and help pages. You get `analysis.html` in 
 
 Every finding needs evidence, and something Magpie did not find on a screen is shown as "Not seen", never as missing.
 
-With the Figma MCP connected it also becomes a **FigJam board**: the journey with numbered pins, an editable pattern table
-and a sticky note per finding, ready for a team session. Add `--figjam`, or use **Send to FigJam** on the page.
+With the Figma or Miro MCP connected it also becomes a **FigJam or Miro board**: the journey with numbered pins, an editable
+pattern table and a sticky note per finding, ready for a team session. Add `--figjam` or `--miro`, or use **Send to FigJam**
+and **Send to Miro** on the page. On a Miro plan with a board limit, a new board can make your oldest one view-only, so Magpie
+asks first and can use a board you already have.
 
 `analysis.html`, `analysis.json` and the screenshots stay out of git too.
 
@@ -173,7 +175,7 @@ and a sticky note per finding, ready for a team session. Add `--figjam`, or use 
 ## Terms, boards and trademarks
 Boards and competitor analyses are private working files. Every service restricts redistribution of its content, so:
 - Do not publish a board or an analysis, upload it to public hosting, or commit its images. Share the links and `DESIGN.md` instead.
-- A Figma or FigJam board holds the same third-party screenshots, so keep it within your team.
+- A Figma, FigJam or Miro board holds the same third-party screenshots, so keep it within your team.
 - Mobbin's terms restrict caching and re-hosting its content, and cover derivative works. Treat downloaded Mobbin images as
   transient personal research and read [Mobbin's terms](https://mobbin.com/terms) before commercial use.
 - Refero's terms allow its content in moodboards and design files for your own and client work, but not redistribution, and
@@ -194,11 +196,12 @@ python3 skills/moodboard/scripts/export_png.py examples/sample-board.json /tmp/c
 python3 skills/moodboard/scripts/figma_board.py script examples/sample-board.json collage
 python3 skills/competitors/scripts/render_analysis.py examples/sample-analysis/analysis.json /tmp/analysis.html
 python3 skills/competitors/scripts/figjam_board.py script examples/sample-analysis/analysis.json start
+python3 skills/competitors/scripts/miro_board.py svg examples/sample-analysis/analysis.json start
 ```
 
 ## Roadmap
 1. Phase 1 (shipped): Mobbin, Refero, Lazyweb and Awwwards sources, HTML board with a Collage view, DESIGN.md/tokens, PNG and Figma export, competitor analysis with FigJam export
-2. Phase 2: Codex manifest, own-Pinterest-boards import, pattern/trend counts
+2. Phase 2: Miro export, Codex manifest, own-Pinterest-boards import, pattern/trend counts
 3. Phase 3: Arabic/RTL and MENA pattern pack built from your own captures
 
 MIT licensed.

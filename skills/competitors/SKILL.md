@@ -1,8 +1,8 @@
 ---
 name: competitors
-argument-hint: <product and journey, e.g. "sending money in a wallet app"> [--apps Wise,Revolut] [--platform web|ios] [--figjam]
-allowed-tools: Bash(python3 *sources_config.py*), Bash(python3 *fetch_images.py*), Bash(python3 *render_analysis.py*), Bash(python3 *figjam_board.py*), mcp__plugin_magpie-moodboard_lazyweb__authenticate, mcp__plugin_magpie-moodboard_mobbin__authenticate, mcp__plugin_magpie-moodboard_refero__authenticate, Read(~/.claude/plugins/cache/*/magpie-moodboard/**)
-description: Analyze how competitors handle one product journey, for product designers. Use when the user asks for a competitor analysis, competitive audit, UX benchmark or teardown, "how do other apps do X", or the weak points and patterns of rival products. Finds real screens, compares them step by step, extracts shared patterns, weak points and strengths with evidence, and makes an interactive page that exports to FigJam. For visual inspiration use moodboard instead.
+argument-hint: <product and journey, e.g. "sending money in a wallet app"> [--apps Wise,Revolut] [--platform web|ios] [--figjam] [--miro]
+allowed-tools: Bash(python3 *sources_config.py*), Bash(python3 *fetch_images.py*), Bash(python3 *render_analysis.py*), Bash(python3 *figjam_board.py*), Bash(python3 *miro_board.py*), mcp__plugin_magpie-moodboard_lazyweb__authenticate, mcp__plugin_magpie-moodboard_mobbin__authenticate, mcp__plugin_magpie-moodboard_refero__authenticate, Read(~/.claude/plugins/cache/*/magpie-moodboard/**)
+description: Analyze how competitors handle one product journey, for product designers. Use when the user asks for a competitor analysis, competitive audit, UX benchmark or teardown, "how do other apps do X", or the weak points and patterns of rival products. Finds real screens, compares them step by step, extracts shared patterns, weak points and strengths with evidence, and makes an interactive page that exports to FigJam or Miro. For visual inspiration use moodboard instead.
 ---
 
 # Competitor analysis
@@ -31,7 +31,7 @@ These decide whether the result can be trusted. The renderer refuses an analysis
 ## 1. Intake
 
 Take from the request: the user's product, the journey, the competitors, the platform (`ios` or `web`), and whether they
-want FigJam (`--figjam`, or the word FigJam). Ask at most two questions with AskUserQuestion, and only for what you cannot
+want a FigJam or Miro board (`--figjam`, `--miro`, or the words). Ask at most two questions with AskUserQuestion, and only for what you cannot
 assume:
 - **Journey**, if the request names none. Offer three likely ones for the product ("Sign up", "Send money", ...).
 - **Competitors**, if none are named: propose 3-5 you expect the sources to cover, and let the user change them. Mix
@@ -88,25 +88,29 @@ Aim for 6-12 findings, spread over the competitors. Two or three strong ones for
    `python3 "C/scripts/render_analysis.py" moodboard/<slug>/analysis.json moodboard/<slug>/analysis.html`.
    If it prints errors, fix the analysis: find the evidence or remove the claim. Never bend the data to pass.
 2. Go through each finding with screen evidence once more, its screen open. Is it really visible there? Is the mark on it?
-3. Make sure `moodboard/.gitignore` has the lines `*/assets/`, `*/analysis.html`, `*/analysis.json` and `*/figma-uploads.json`. The
+3. Make sure `moodboard/.gitignore` has the lines `*/assets/`, `*/analysis.html`, `*/analysis.json` and `*/*-uploads.json`. The
    page embeds third-party screenshots, and `analysis.json` holds links that are private to the user's source accounts.
 4. Open the page for the user, or give its path.
 
-## 6. FigJam
+## 6. FigJam or Miro
 
-- **Asked for already** (`--figjam`, or in words): make it, without asking again.
-- **Otherwise**, when the Figma MCP is connected (ToolSearch `use_figma upload_assets create_new_file` finds all three), ask once with
-  AskUserQuestion: "Your analysis is ready. Want it as a FigJam board too?" with "New FigJam board", "Existing board" (ask
-  for its `figma.com/board/` link) and "No, the page is enough". When it is not connected, say nothing, unless the user
-  asked for FigJam: then say it is not connected.
-- Follow `C/references/figjam-export.md`. Do not hand-write the board.
+- **Asked for already** (`--figjam`, `--miro`, or in words): make it, without asking again whether to. For Miro, still ask which
+  board, unless the user gave a link or said "new".
+- **Otherwise**, look at what is connected: Figma when ToolSearch `use_figma upload_assets create_new_file` finds all three,
+  Miro when it finds every tool listed under Requirements in `C/references/miro-export.md`. If at least one is, ask once with
+  AskUserQuestion: "Your analysis is ready. Want it as a team board too?" offering only the connected ones, plus "No, the
+  page is enough". Only if they choose a board, ask whether to use a new board or an existing one (ask for its link).
+- **Before a new Miro board**, say in that question that on a plan with a board limit, Miro can make the user's oldest board
+  view-only. Never create one without a clear "new board" answer.
+- If nothing is connected, say nothing, unless the user asked for a board: then say which app is not connected.
+- Follow `C/references/figjam-export.md` or `C/references/miro-export.md`. Do not hand-write the board.
 
-The page's **Send to FigJam** button copies "Send the competitor analysis in moodboard/<slug> to FigJam". When that is
-pasted back, skip steps 1-5 and export that analysis.
+The page's **Send to FigJam** and **Send to Miro** buttons copy "Send the competitor analysis in moodboard/<slug> to FigJam"
+(or "to Miro"). When that is pasted back, skip steps 1-5 and export that analysis.
 
 ## 7. Report
 
-Reply with the page path (and the FigJam link), the answer in two sentences, the strongest opportunity and the findings
+Reply with the page path (and the board link), the answer in two sentences, the strongest opportunity and the findings
 behind it, and what is thin: competitors or steps with no screens, and what to check in the real apps. Do not list every
 finding.
 

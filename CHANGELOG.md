@@ -3,6 +3,13 @@
 All notable changes to Magpie. Versions match `version` in `.claude-plugin/plugin.json`; bump it with every
 release so installed copies update (`claude plugin update magpie-moodboard@magpie-plugins`).
 
+## Unreleased
+
+### Added
+- **Miro export** of a competitor analysis: the journey with numbered pins, an editable pattern grid and a sticky note per
+  finding, in a new or an existing board. Use `--miro`, or **Send to Miro** on the page. Magpie asks before it makes a new
+  board, because a Miro plan with a board limit then makes the oldest board view-only.
+
 ## 0.8.0 - 2026-12-25
 
 ### Added

@@ -161,7 +161,7 @@ def render(a, base):
     sample = '<p class="sample">Sample data. These apps and findings are made up to show the layout.</p>' if a.get("sample") else ""
     folder = f'moodboard/{a.get("slug", "")}'
     body = f"""<header class="top"><strong>Magpie</strong><nav><a href="#journey">Journey</a><a href="#patterns">Patterns</a><a href="#findings">Findings</a></nav>
-<div class="acts"><button type="button" data-copy="Send the competitor analysis in {e(folder)} to FigJam">Send to FigJam</button></div></header>
+<div class="acts"><button type="button" data-copy="Send the competitor analysis in {e(folder)} to FigJam">Send to FigJam</button><button type="button" data-copy="Send the competitor analysis in {e(folder)} to Miro">Send to Miro</button></div></header>
 <main>{sample}<section class="hero"><h1>{e(a["title"])}</h1><p class="lede">{e(a.get("summary"))}</p>
 <p class="meta">{e(", ".join(names.values()))} · {len(shots)} screens · {len(finds)} findings · {e(a.get("created"))}</p></section>
 <section><h2>Where you can win</h2><ol class="opps">{opps}</ol></section>
