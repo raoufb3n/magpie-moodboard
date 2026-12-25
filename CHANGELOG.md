@@ -3,7 +3,7 @@
 All notable changes to Magpie. Versions match `version` in `.claude-plugin/plugin.json`; bump it with every
 release so installed copies update (`claude plugin update magpie-moodboard@magpie-plugins`).
 
-## Unreleased
+## 0.8.0 - 2026-12-25
 
 ### Added
 - **Competitor analysis**, for product designers: `/magpie-moodboard:competitors` compares how 3-5 products handle one

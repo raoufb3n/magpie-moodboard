@@ -1,7 +1,7 @@
 {
   "name": "magpie-moodboard",
   "displayName": "Magpie Moodboard",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Brief-to-moodboard for design work. Pulls real UI references through your own Mobbin, Refero and Lazyweb connections, curates them with a 'what to borrow' note on each, extracts palette/type/density into DESIGN.md + tokens, and writes a local HTML board or an editable Figma board.",
   "author": {
     "name": "Abderraouf Benbellat",
