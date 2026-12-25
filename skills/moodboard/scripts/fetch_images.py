@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Download each item's image_url in a board.json (or each screen's in an analysis.json) into an assets/ folder next to it.
 
-Usage: fetch_images.py path/to/board.json [--force]
-Stdlib only. Sets item["local_path"] (relative to board.json) and rewrites board.json.
+Usage: fetch_images.py path/to/board.json|analysis.json [--force]
+Stdlib only. Sets each "local_path" (relative to the JSON file) and rewrites the file.
 Mobbin image URLs expire after 30 days, so run this right after curation.
 """
 import json, mimetypes, os, re, ssl, sys, urllib.request, urllib.error

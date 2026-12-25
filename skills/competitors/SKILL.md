@@ -88,8 +88,8 @@ Aim for 6-12 findings, spread over the competitors. Two or three strong ones for
    `python3 "C/scripts/render_analysis.py" moodboard/<slug>/analysis.json moodboard/<slug>/analysis.html`.
    If it prints errors, fix the analysis: find the evidence or remove the claim. Never bend the data to pass.
 2. Go through each finding with screen evidence once more, its screen open. Is it really visible there? Is the mark on it?
-3. Make sure `moodboard/.gitignore` has the lines `*/assets/`, `*/analysis.html` and `*/figma-uploads.json`. The page embeds
-   third-party screenshots. `analysis.json` is safe to commit.
+3. Make sure `moodboard/.gitignore` has the lines `*/assets/`, `*/analysis.html`, `*/analysis.json` and `*/figma-uploads.json`. The
+   page embeds third-party screenshots, and `analysis.json` holds links that are private to the user's source accounts.
 4. Open the page for the user, or give its path.
 
 ## 6. FigJam

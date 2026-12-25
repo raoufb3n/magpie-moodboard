@@ -19,7 +19,7 @@ import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "..", "moodboard", "scripts")]
 from figma_board import MAX_SCRIPT, js, post_images
-from render_analysis import EVIDENCE, KIND, SEEN, VERDICT, check, safe_url, screen_id, screen_shape, shown
+from render_analysis import EVIDENCE, KIND, SEEN, VERDICT, check, local_image, safe_url, screen_id, screen_shape, shown
 
 PHONE_W, WEB_W = 300, 640
 NOTES = 12       # sticky notes per script
@@ -31,9 +31,8 @@ def screens(a, base):
     for s in a.get("screens", []):
         show, keep = shown(s, base)
         w = WEB_W if screen_shape(s, base)[1] else PHONE_W
-        path = os.path.join(base, s["local_path"]) if s.get("local_path") else ""
         out.append({"id": screen_id(s), "c": s["competitor"], "s": s["step"], "w": w, "h": round(w * show), "keep": round(keep, 4),
-                    "file": path if os.path.isfile(path) else "", "url": safe_url(s.get("source_url")),
+                    "file": local_image(s, base), "url": safe_url(s.get("source_url")),
                     "marks": [[m["ref"], float(m["x"]), round(float(m["y"]) / keep, 2)] for m in s.get("marks", [])]})
     return out
 
@@ -100,11 +99,11 @@ const j=S('Journey','#FFFFFF',X,y);T(j,'The journey, side by side',PAD,PAD,{size
 let x=PAD+nameW;const xs=colW.map(w=>{const v=x;x+=w+gap;return v;});let ry=PAD+88;
 const hs=D.steps.map((st,i)=>T(j,(i+1)+'. '+st,xs[i],ry,{size:24,w:'b',width:colW[i]}).height);ry+=Math.max(...hs)+32;
 const images=[];
-for(const c of D.comps){let rh=0;const a=T(j,c[1],PAD,ry,{size:24,w:'b',width:nameW-40});if(c[2])T(j,c[2],PAD,ry+a.height+8,{width:nameW-40});rh=a.height+60;
+for(const c of D.comps){let rh=0;const a=T(j,c[1],PAD,ry,{size:24,w:'b',width:nameW-40});rh=a.height;if(c[2])rh+=8+T(j,c[2],PAD,ry+a.height+8,{width:nameW-40}).height;
  D.steps.forEach((_,i)=>{const s=D.screens.find(q=>q.c===c[0]&&q.s===i);
-  if(!s){T(j,'No screen found for this step',xs[i],ry,{width:colW[i]});return;}
+  if(!s||!s.img){rh=Math.max(rh,T(j,s?'The image is not downloaded':'No screen found for this step',xs[i],ry,{width:colW[i],url:s&&s.url}).height);return;}
   const r=figma.createRectangle();j.appendChild(r);r.name='img:'+s.id;r.resize(s.w,s.h);r.x=xs[i];r.y=ry;r.cornerRadius=s.w<400?24:12;r.fills=P('#D9D9D9');r.strokes=P('#B3B3B3');r.strokeWeight=1;
-  if(s.img)images.push([s.id,r.id]);let h=s.h;
+  images.push([s.id,r.id]);let h=s.h;
   if(s.url){const l=T(j,'See the source',xs[i],ry+h+12,{url:s.url});h+=12+l.height;}rh=Math.max(rh,h);
   for(const[ref,mx,my]of s.marks){const weak=D.kinds[ref]==='weak',e=figma.createShapeWithText();e.shapeType='ELLIPSE';e.text.characters=ref;e.resize(48,48);e.text.fontSize=16;
    e.fills=P(weak?'#F24822':'#66D575');e.strokes=P('#FFFFFF');e.text.fills=P(weak?'#FFFFFF':INK);j.appendChild(e);

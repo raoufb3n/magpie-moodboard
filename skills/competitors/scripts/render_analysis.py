@@ -25,13 +25,15 @@ def screen_id(s):
     return str(s.get("id") or f'{s["competitor"]}-{s["step"]}')
 
 
-def has_image(s, base):
-    return bool(s.get("local_path")) and os.path.isfile(os.path.join(base, s["local_path"]))
+def local_image(s, base):
+    """The screen's image file, or "" when there is none. Only files inside the analysis folder count."""
+    root, path = os.path.realpath(base), os.path.realpath(os.path.join(base, str(s.get("local_path") or "")))
+    return path if path.startswith(root + os.sep) and os.path.isfile(path) else ""
 
 
 def screen_shape(s, base):
     """(height / width, is it a wide web screen)"""
-    size = image_size(os.path.join(base, s["local_path"])) if s.get("local_path") else None
+    size = image_size(local_image(s, base) or os.devnull)
     if size and size[0]:
         ratio = size[1] / size[0]
         return ratio, s.get("platform") == "web" or (s.get("platform") is None and ratio < 1.2)
@@ -99,7 +101,7 @@ def render(a, base):
     names = {c["id"]: c["name"] for c in comps}
     finds = {f["ref"]: f for f in a.get("findings", [])}
     listed = {(s["competitor"], s["step"]) for s in a.get("screens", [])}
-    shots = {(s["competitor"], s["step"]): s for s in a.get("screens", []) if has_image(s, base)}
+    shots = {(s["competitor"], s["step"]): s for s in a.get("screens", []) if local_image(s, base)}
 
     def ref(r):
         k = finds[r]["kind"]
@@ -247,8 +249,8 @@ def main(argv):
         print("error: " + "; ".join(bad), file=sys.stderr); return 1
     out = argv[2] if len(argv) > 2 else os.path.splitext(argv[1])[0] + ".html"
     base = os.path.dirname(os.path.abspath(argv[1]))
-    absent = [screen_id(s) for s in a.get("screens", []) if not has_image(s, base)]
-    if absent: print("WARN no downloaded image for: " + ", ".join(absent) + ". Run fetch_images.py first.", file=sys.stderr)
+    absent = [screen_id(s) for s in a.get("screens", []) if not local_image(s, base)]
+    if absent: print("WARN no downloaded image for: " + ", ".join(absent) + ". Run fetch_images.py, or put the file inside the analysis folder.", file=sys.stderr)
     page = render(a, base)
     with open(out, "w", encoding="utf-8") as f: f.write(page)
     print(f"wrote {out} ({len(page) // 1024} KB)")
