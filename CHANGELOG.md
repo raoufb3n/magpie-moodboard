@@ -3,6 +3,18 @@
 All notable changes to Magpie. Versions match `version` in `.claude-plugin/plugin.json`; bump it with every
 release so installed copies update (`claude plugin update magpie-moodboard@magpie-plugins`).
 
+## Unreleased
+
+### Added
+- **Competitor analysis**, for product designers: `/magpie-moodboard:competitors` compares how 3-5 products handle one
+  journey and writes `analysis.html`: opportunities, the journey side by side with marked screens, a pattern table and
+  findings. Every finding needs evidence, and an open gap is refused while any competitor has not been checked.
+- **FigJam export** of the analysis: screens with numbered pins, an editable table and a sticky note per finding, in a
+  new or an existing board.
+
+### Changed
+- `fetch_images.py` also downloads the screens of an `analysis.json`.
+
 ## 0.7.0 - 2026-12-08
 
 ### Added

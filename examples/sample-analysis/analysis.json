@@ -1,0 +1,319 @@
+{
+ "title": "How three wallets handle sending money",
+ "slug": "wallet-send-money",
+ "sample": true,
+ "created": "2026-12-25",
+ "summary": "Sending is quick everywhere, but the cost and arrival time come late. Only Paylo shows both while you type the amount, and only one app remembers who you pay.",
+ "competitors": [
+  {
+   "id": "nomo",
+   "name": "Nomo",
+   "note": "Wallet for freelancers"
+  },
+  {
+   "id": "paylo",
+   "name": "Paylo",
+   "note": "Payments between friends"
+  },
+  {
+   "id": "kesh",
+   "name": "Kesh",
+   "note": "Bank-led transfers"
+  }
+ ],
+ "steps": [
+  "Choose who",
+  "Enter amount",
+  "Review",
+  "Done"
+ ],
+ "screens": [
+  {
+   "competitor": "nomo",
+   "step": 0,
+   "local_path": "assets/nomo-0.png",
+   "marks": [
+    {
+     "ref": "S1",
+     "x": 80,
+     "y": 36
+    }
+   ]
+  },
+  {
+   "competitor": "nomo",
+   "step": 1,
+   "local_path": "assets/nomo-1.png",
+   "marks": []
+  },
+  {
+   "competitor": "nomo",
+   "step": 2,
+   "local_path": "assets/nomo-2.png",
+   "marks": [
+    {
+     "ref": "W3",
+     "x": 96,
+     "y": 29
+    }
+   ]
+  },
+  {
+   "competitor": "nomo",
+   "step": 3,
+   "local_path": "assets/nomo-3.png",
+   "marks": []
+  },
+  {
+   "competitor": "paylo",
+   "step": 0,
+   "local_path": "assets/paylo-0.png",
+   "marks": [
+    {
+     "ref": "W4",
+     "x": 84,
+     "y": 24
+    }
+   ]
+  },
+  {
+   "competitor": "paylo",
+   "step": 1,
+   "local_path": "assets/paylo-1.png",
+   "marks": [
+    {
+     "ref": "S2",
+     "x": 90,
+     "y": 32
+    }
+   ]
+  },
+  {
+   "competitor": "paylo",
+   "step": 2,
+   "local_path": "assets/paylo-2.png",
+   "marks": []
+  },
+  {
+   "competitor": "paylo",
+   "step": 3,
+   "local_path": "assets/paylo-3.png",
+   "marks": [
+    {
+     "ref": "S3",
+     "x": 96,
+     "y": 49
+    }
+   ]
+  },
+  {
+   "competitor": "kesh",
+   "step": 0,
+   "local_path": "assets/kesh-0.png",
+   "marks": [
+    {
+     "ref": "W2",
+     "x": 84,
+     "y": 33
+    }
+   ]
+  },
+  {
+   "competitor": "kesh",
+   "step": 1,
+   "local_path": "assets/kesh-1.png",
+   "marks": [
+    {
+     "ref": "W1",
+     "x": 88,
+     "y": 32
+    }
+   ]
+  },
+  {
+   "competitor": "kesh",
+   "step": 3,
+   "local_path": "assets/kesh-3.png",
+   "marks": []
+  }
+ ],
+ "patterns": [
+  {
+   "name": "Large amount with number pad",
+   "note": "Users will expect it",
+   "seen": {
+    "nomo": "yes",
+    "paylo": "yes",
+    "kesh": "yes"
+   },
+   "verdict": "standard"
+  },
+  {
+   "name": "Review step before sending",
+   "note": "We found no review screen for Kesh",
+   "seen": {
+    "nomo": "yes",
+    "paylo": "yes",
+    "kesh": "unknown"
+   },
+   "verdict": "standard"
+  },
+  {
+   "name": "Recent people first",
+   "note": "Saves typing on repeat payments",
+   "seen": {
+    "nomo": "yes",
+    "paylo": "no",
+    "kesh": "no"
+   },
+   "verdict": "edge"
+  },
+  {
+   "name": "Fee and arrival time with the amount",
+   "note": "Paylo only shows it for free transfers",
+   "seen": {
+    "nomo": "no",
+    "paylo": "partial",
+    "kesh": "no"
+   },
+   "verdict": "gap"
+  },
+  {
+   "name": "Save as a repeat payment",
+   "note": "Not on any screen we found, so confirm in the apps",
+   "seen": {
+    "nomo": "unknown",
+    "paylo": "unknown",
+    "kesh": "unknown"
+   },
+   "verdict": "check"
+  }
+ ],
+ "findings": [
+  {
+   "ref": "W1",
+   "kind": "weak",
+   "competitor": "kesh",
+   "title": "The fee is hidden until after sending",
+   "why": "“Fees may apply” is the only warning. The €4.50 charge first appears on the confirmation.",
+   "evidence": [
+    {
+     "type": "screen",
+     "label": "Enter amount and Done"
+    }
+   ],
+   "severity": "high"
+  },
+  {
+   "ref": "W2",
+   "kind": "weak",
+   "competitor": "kesh",
+   "title": "A four-field form before the amount",
+   "why": "Every transfer starts from an empty form, even to someone paid before.",
+   "evidence": [
+    {
+     "type": "screen",
+     "label": "Choose who"
+    }
+   ],
+   "severity": "high"
+  },
+  {
+   "ref": "W3",
+   "kind": "weak",
+   "competitor": "nomo",
+   "title": "The fee arrives one step late",
+   "why": "People pick an amount, then learn that the other person gets less.",
+   "evidence": [
+    {
+     "type": "screen",
+     "label": "Review"
+    }
+   ],
+   "severity": "medium"
+  },
+  {
+   "ref": "W4",
+   "kind": "weak",
+   "competitor": "paylo",
+   "title": "Contacts are only alphabetical",
+   "why": "With 214 contacts, a weekly payment still means a search.",
+   "evidence": [
+    {
+     "type": "screen",
+     "label": "Choose who"
+    }
+   ],
+   "severity": "medium"
+  },
+  {
+   "ref": "S1",
+   "kind": "strong",
+   "competitor": "nomo",
+   "title": "Recent people come first",
+   "why": "Repeat payments take one tap.",
+   "evidence": [
+    {
+     "type": "screen",
+     "label": "Choose who"
+    }
+   ],
+   "severity": null
+  },
+  {
+   "ref": "S2",
+   "kind": "strong",
+   "competitor": "paylo",
+   "title": "Cost and speed next to the amount",
+   "why": "It answers both questions before the user commits.",
+   "evidence": [
+    {
+     "type": "screen",
+     "label": "Enter amount"
+    }
+   ],
+   "severity": null
+  },
+  {
+   "ref": "S3",
+   "kind": "strong",
+   "competitor": "paylo",
+   "title": "Confirms that the money arrived",
+   "why": "“Lina has it” is clearer than “sent”.",
+   "evidence": [
+    {
+     "type": "screen",
+     "label": "Done"
+    }
+   ],
+   "severity": null
+  }
+ ],
+ "opportunities": [
+  {
+   "title": "Show the full cost while typing",
+   "how": "Update the fee, the amount received and the arrival time under the number, before Continue.",
+   "from": [
+    "W1",
+    "W3",
+    "S2"
+   ]
+  },
+  {
+   "title": "Start from people, not forms",
+   "how": "Open on recent recipients with their last amount, and keep the bank form for new ones.",
+   "from": [
+    "W2",
+    "W4",
+    "S1"
+   ]
+  },
+  {
+   "title": "Close the loop after sending",
+   "how": "Confirm delivery, then offer to repeat the payment next month.",
+   "from": [
+    "S3"
+   ]
+  }
+ ]
+}
