@@ -2,7 +2,7 @@
   "name": "magpie-moodboard",
   "displayName": "Magpie Moodboard",
   "version": "0.7.0",
-  "description": "Brief-to-moodboard for design work. Pulls real references through your own Mobbin, Refero, Lazyweb and Awwwards MCP connections, curates them with a 'what to borrow' note on each, extracts palette/type/density into DESIGN.md + tokens, and exports a local HTML board, a PNG image or an editable Figma board.",
+  "description": "Brief-to-moodboard for design work. Pulls real references through your own Mobbin, Refero, Lazyweb and Awwwards MCP connections, curates them with a 'what to borrow' note on each, extracts palette/type/density into DESIGN.md + tokens, and exports a local HTML board, a PNG image or an editable Figma board. Also compares how competitors handle one journey, with a FigJam export.",
   "author": {
     "name": "Abderraouf Benbellat",
     "url": "https://www.raouf.design/"
@@ -10,8 +10,10 @@
   "license": "MIT",
   "keywords": [
     "awwwards",
+    "competitor-analysis",
     "design",
     "design-md",
+    "figjam",
     "figma",
     "inspiration",
     "lazyweb",

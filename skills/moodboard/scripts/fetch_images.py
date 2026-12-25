@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download each item's image_url in a board.json into an assets/ folder next to it.
+"""Download each item's image_url in a board.json (or each screen's in an analysis.json) into an assets/ folder next to it.
 
 Usage: fetch_images.py path/to/board.json [--force]
 Stdlib only. Sets item["local_path"] (relative to board.json) and rewrites board.json.
@@ -43,24 +43,27 @@ def main(argv):
     with open(path, encoding="utf-8") as f: board = json.load(f)
     ok = fail = skipped = 0
     ctx = ssl_context()
-    for sec in board.get("sections", []):
-        for it in sec.get("items", []):
-            url = it.get("image_url")
-            if not url or not url.startswith("http"):
-                continue
-            if it.get("local_path") and not force and os.path.exists(os.path.join(base, it["local_path"])):
-                skipped += 1; continue
-            try:
-                req = urllib.request.Request(url, headers={"User-Agent": "magpie-moodboard/0.4"})
-                with urllib.request.urlopen(req, timeout=30, context=ctx) as r:
-                    data = r.read(); ctype = r.headers.get_content_type()
-                ext = mimetypes.guess_extension(ctype) or os.path.splitext(url.split("?")[0])[1] or ".img"
-                if ext == ".jpe": ext = ".jpg"
-                name = re.sub(r"[^A-Za-z0-9_-]+", "-", str(it.get("id") or len(data)))[:80] + ext
-                with open(os.path.join(assets, name), "wb") as out: out.write(data)
-                it["local_path"] = "assets/" + name; ok += 1
-            except (urllib.error.URLError, OSError, ValueError) as e:
-                print(f"WARN could not fetch {it.get('title') or it.get('id')}: {e}", file=sys.stderr); fail += 1
+    items = [it for sec in board.get("sections", []) for it in sec.get("items", [])]
+    for s in board.get("screens", []):  # a competitor analysis.json
+        s.setdefault("id", f'{s.get("competitor")}-{s.get("step")}')
+        items.append(s)
+    for it in items:
+        url = it.get("image_url")
+        if not url or not url.startswith("http"):
+            continue
+        if it.get("local_path") and not force and os.path.exists(os.path.join(base, it["local_path"])):
+            skipped += 1; continue
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "magpie-moodboard/0.4"})
+            with urllib.request.urlopen(req, timeout=30, context=ctx) as r:
+                data = r.read(); ctype = r.headers.get_content_type()
+            ext = mimetypes.guess_extension(ctype) or os.path.splitext(url.split("?")[0])[1] or ".img"
+            if ext == ".jpe": ext = ".jpg"
+            name = re.sub(r"[^A-Za-z0-9_-]+", "-", str(it.get("id") or len(data)))[:80] + ext
+            with open(os.path.join(assets, name), "wb") as out: out.write(data)
+            it["local_path"] = "assets/" + name; ok += 1
+        except (urllib.error.URLError, OSError, ValueError) as e:
+            print(f"WARN could not fetch {it.get('title') or it.get('id')}: {e}", file=sys.stderr); fail += 1
     with open(path, "w", encoding="utf-8") as f: json.dump(board, f, ensure_ascii=False, indent=2)
     print(f"images: {ok} downloaded, {skipped} already present, {fail} failed")
     return 0 if fail == 0 else 1

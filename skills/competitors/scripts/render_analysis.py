@@ -6,10 +6,11 @@ Usage: render_analysis.py <analysis.json> [out.html]
 Sections: opportunities, the journey side by side, the pattern matrix and the findings. Images are embedded.
 Every finding needs evidence, and a pattern that was not seen is shown as "not seen", never as "missing". Stdlib only.
 """
-import json, os, sys
+import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "moodboard", "scripts"))
+from figma_board import image_size
 from render_board import e, img_src, safe_url
 
 SEEN = {"yes": "Yes", "partial": "Partly", "no": "No", "unknown": "Not seen"}
@@ -17,16 +18,65 @@ VERDICT = {"standard": "Expected", "edge": "Sets one apart", "gap": "Open gap", 
 KIND = {"weak": ("Weak point", "−"), "strong": ("Strength", "+")}
 EVIDENCE = {"screen": "Seen on screen", "review": "User reviews", "web": "Public page"}
 LEVELS = {"high": 0, "medium": 1, "low": 2}
+MAX_RATIO = 2.4  # taller screens show their top part, but always down to the lowest mark
+
+
+def screen_id(s):
+    return str(s.get("id") or f'{s["competitor"]}-{s["step"]}')
+
+
+def screen_shape(s, base):
+    """(height / width, is it a wide web screen)"""
+    size = image_size(os.path.join(base, s["local_path"])) if s.get("local_path") else None
+    if size and size[0]:
+        ratio = size[1] / size[0]
+        return ratio, s.get("platform") == "web" or (s.get("platform") is None and ratio < 1.2)
+    wide = s.get("platform") == "web"
+    return (0.625 if wide else 2.164), wide
+
+
+def shown(s, base):
+    """How much of a tall screen to show: (shown height / width, share of the image that shows)."""
+    ratio = screen_shape(s, base)[0]
+    low = max([float(m["y"]) for m in s.get("marks", [])] + [0]) / 100 * ratio + 0.15
+    show = min(ratio, max(MAX_RATIO, low))
+    return show, show / ratio
 
 
 def check(a):
-    """Problems that would make the page misleading."""
-    refs = {f.get("ref") for f in a.get("findings", [])}
-    ids = {c["id"] for c in a.get("competitors", [])}
-    bad = [f'{f.get("ref")}: no evidence' for f in a.get("findings", []) if not f.get("evidence")]
-    bad += [f'{f.get("ref")}: unknown competitor {f.get("competitor")}' for f in a.get("findings", []) if f.get("competitor") not in ids]
-    bad += [f"unknown finding {r} in an opportunity" for o in a.get("opportunities", []) for r in o.get("from", []) if r not in refs]
-    bad += [f'unknown finding {m.get("ref")} on a screen' for s in a.get("screens", []) for m in s.get("marks", []) if m.get("ref") not in refs]
+    """Problems that would break the page or make it misleading."""
+    comps, steps, finds = a.get("competitors") or [], a.get("steps") or [], a.get("findings") or []
+    bad = [f"{k} is missing" for k in ("title", "competitors", "steps") if not a.get(k)]
+    ids, refs = {c.get("id") for c in comps}, {f.get("ref") for f in finds}
+    if len(refs) != len(finds): bad.append("two findings share a ref")
+    for f in finds:
+        r = f.get("ref")
+        if not re.fullmatch(r"[A-Z][0-9]{1,2}", str(r)): bad.append(f"{r}: ref must look like W1 or S1")
+        if not f.get("title"): bad.append(f"{r}: no title")
+        if f.get("kind") not in KIND: bad.append(f"{r}: kind must be weak or strong")
+        if f.get("severity") not in (None, *LEVELS): bad.append(f"{r}: severity must be high, medium or low")
+        if f.get("competitor") not in ids: bad.append(f'{r}: unknown competitor {f.get("competitor")}')
+        if not f.get("evidence"): bad.append(f"{r}: no evidence")
+        for x in f.get("evidence") or []:
+            if x.get("type") not in EVIDENCE or not x.get("label"): bad.append(f"{r}: evidence needs a label and a type of screen, review or web")
+            elif x["type"] != "screen" and not safe_url(x.get("url")): bad.append(f'{r}: {x["type"]} evidence needs a link')
+    cells = set()
+    for s in a.get("screens") or []:
+        cell = (s.get("competitor"), s.get("step"))
+        if cell[0] not in ids or not isinstance(cell[1], int) or not 0 <= cell[1] < len(steps): bad.append(f"screen {cell}: unknown competitor or step")
+        if cell in cells: bad.append(f"screen {cell}: only one screen per competitor and step")
+        cells.add(cell)
+        for m in s.get("marks") or []:
+            if m.get("ref") not in refs: bad.append(f'unknown finding {m.get("ref")} on a screen')
+            if not all(isinstance(m.get(k), (int, float)) and 0 <= m[k] <= 100 for k in "xy"): bad.append(f'{m.get("ref")}: x and y must be 0 to 100')
+    for p in a.get("patterns") or []:
+        seen, v = p.get("seen") or {}, p.get("verdict", "standard")
+        if v not in VERDICT: bad.append(f'{p.get("name")}: unknown verdict {v}')
+        if set(seen) - ids or set(seen.values()) - set(SEEN): bad.append(f'{p.get("name")}: unknown competitor or value in seen')
+        if v == "gap" and any(seen.get(i, "unknown") == "unknown" for i in ids):
+            bad.append(f'{p.get("name")}: an open gap needs every competitor checked; use the verdict "check" while any is not seen')
+    bad += [f"unknown finding {r} in an opportunity" for o in a.get("opportunities") or [] for r in o.get("from") or [] if r not in refs]
+    bad += [f'{o.get("title")}: an opportunity needs at least one finding in "from"' for o in a.get("opportunities") or [] if not o.get("from")]
     return bad
 
 
@@ -34,22 +84,24 @@ def render(a, base):
     comps, steps = a.get("competitors", []), a.get("steps", [])
     names = {c["id"]: c["name"] for c in comps}
     finds = {f["ref"]: f for f in a.get("findings", [])}
-    shots = {(s["competitor"], s["step"]): s for s in a.get("screens", [])}
+    shots = {(s["competitor"], s["step"]): s for s in a.get("screens", []) if img_src(s, base, False)}
 
     def ref(r):
         k = finds[r]["kind"]
         return f'<a class="ref {k}" href="#{e(r)}"><span aria-hidden="true">{KIND[k][1]}</span>{e(r)}</a>'
 
     def shot(s):
+        show, keep = shown(s, base)
         marks = "".join(
-            f'<a class="mark {finds[m["ref"]]["kind"]}" href="#{e(m["ref"])}" style="left:{float(m["x"])}%;top:{float(m["y"])}%" '
+            f'<a class="mark {finds[m["ref"]]["kind"]}" href="#{e(m["ref"])}" style="left:{float(m["x"])}%;top:{float(m["y"]) / keep:.2f}%" '
             f'aria-label="{e(m["ref"])}: {e(finds[m["ref"]]["title"])}">{KIND[finds[m["ref"]]["kind"]][1]}</a>' for m in s.get("marks", []))
-        return (f'<div class="shot"><img src="{e(img_src(s, base, True))}" alt="{e(names[s["competitor"]])}: {e(steps[s["step"]])}">{marks}</div>')
+        src = f'<a href="{e(safe_url(s["source_url"]))}" class="src" target="_blank" rel="noopener noreferrer">Source</a>' if safe_url(s.get("source_url")) else ""
+        return (f'<div class="shot{" wide" if screen_shape(s, base)[1] else ""}" style="--show:{show:.4f}"><img src="{e(img_src(s, base, True))}" alt="{e(names[s["competitor"]])}: {e(steps[s["step"]])}">{marks}</div>{src}')
 
     rows = ""
     for c in comps:
         cells = "".join(f'<td>{shot(shots[(c["id"], i)])}</td>' if (c["id"], i) in shots
-                        else '<td><div class="none">No screen for this step in our sources</div></td>' for i in range(len(steps)))
+                        else '<td><div class="none">No screen found for this step</div></td>' for i in range(len(steps)))
         rows += f'<tr><th scope="row"><b>{e(c["name"])}</b><span>{e(c.get("note"))}</span></th>{cells}</tr>'
     journey = (f'<div class="scroll" tabindex="0" role="region" aria-label="Journey, side by side"><table class="journey"><thead><tr><td></td>'
                + "".join(f'<th scope="col"><i>{i + 1}</i>{e(s)}</th>' for i, s in enumerate(steps)) + f"</tr></thead><tbody>{rows}</tbody></table></div>")
@@ -67,11 +119,12 @@ def render(a, base):
 
     def finding(f):
         crop = ""
-        for s in a.get("screens", []):
+        for s in shots.values():
             m = next((m for m in s.get("marks", []) if m["ref"] == f["ref"]), None)
             if m:
+                ratio, wide = screen_shape(s, base)
                 crop = (f'<div class="crop" role="img" aria-label="Close-up from {e(names[s["competitor"]])}, {e(steps[s["step"]])}">'
-                        f'<img src="{e(img_src(s, base, True))}" alt="" style="--y:{float(m["y"])}"></div>')
+                        f'<span><img src="{e(img_src(s, base, True))}" alt="" style="--x:{float(m["x"])};--y:{float(m["y"])};--r:{ratio:.4f};--z:{3.4 if wide else 1}"></span></div>')
                 break
         ev = "".join('<li>' + e(EVIDENCE.get(x["type"], x["type"])) + ": "
                      + (f'<a href="{e(safe_url(x["url"]))}" target="_blank" rel="noopener noreferrer">{e(x["label"])}</a>' if safe_url(x.get("url")) else e(x["label"]))
@@ -91,9 +144,9 @@ def render(a, base):
     sample = '<p class="sample">Sample data. These apps and findings are made up to show the layout.</p>' if a.get("sample") else ""
     folder = f'moodboard/{a.get("slug", "")}'
     body = f"""<header class="top"><strong>Magpie</strong><nav><a href="#journey">Journey</a><a href="#patterns">Patterns</a><a href="#findings">Findings</a></nav>
-<div class="acts"><button type="button" data-copy="Send the competitor analysis in {e(folder)} to FigJam">Send to FigJam</button><button type="button" data-copy="Send the competitor analysis in {e(folder)} to Miro">Send to Miro</button></div></header>
+<div class="acts"><button type="button" data-copy="Send the competitor analysis in {e(folder)} to FigJam">Send to FigJam</button></div></header>
 <main>{sample}<section class="hero"><h1>{e(a["title"])}</h1><p class="lede">{e(a.get("summary"))}</p>
-<p class="meta">{e(", ".join(names.values()))} · {len(a.get("screens", []))} screens · {len(finds)} findings · {e(a.get("created"))}</p></section>
+<p class="meta">{e(", ".join(names.values()))} · {len(shots)} screens · {len(finds)} findings · {e(a.get("created"))}</p></section>
 <section><h2>Where you can win</h2><ol class="opps">{opps}</ol></section>
 <section id="journey"><h2>The journey, side by side</h2><p class="sub">Select a mark to read the finding. <span class="key strong">+</span> works well, <span class="key weak">−</span> gets in the way.</p>{journey}</section>
 <section id="patterns"><h2>Shared patterns and gaps</h2>{matrix}</section>
@@ -127,7 +180,8 @@ h2{font-size:1.7rem;line-height:1.2;letter-spacing:-.022em;margin:0 0 8px;font-w
 .journey th,.journey td{padding:18px 14px;vertical-align:top;text-align:start}.journey thead th{font-weight:600;font-size:15px;padding-bottom:0}
 .journey thead i{font-style:normal;color:var(--mut);margin-inline-end:8px}.journey tbody th{width:180px;min-width:150px;padding-inline-start:26px}
 .journey tbody tr+tr>*{border-top:1px solid var(--line)}th b{display:block;font-size:16px;font-weight:650}th span{display:block;font-weight:400;font-size:14px;color:var(--mut);line-height:1.45;margin-top:4px}
-.shot{position:relative;width:200px}.shot img{display:block;width:100%;border-radius:20px;box-shadow:0 0 0 1px var(--line)}
+.shot{position:relative;width:200px}.shot img{display:block;width:100%;aspect-ratio:1/var(--show);object-fit:cover;object-position:top;border-radius:20px;box-shadow:0 0 0 1px var(--line)}
+.shot.wide{width:380px}.shot.wide img{border-radius:10px}.src{display:inline-block;padding:10px 0;font-size:14px;color:var(--mut)}
 .none{width:200px;aspect-ratio:390/844;border:1.5px dashed var(--line);border-radius:20px;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mut);font-size:14px}
 .mark{position:absolute;width:44px;height:44px;translate:-50% -50%;display:grid;place-items:center;text-decoration:none;font-size:0}
 .mark::before{content:"−";width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 17px/1 system-ui;color:#fff;background:#b3341c;box-shadow:0 0 0 3px #fff,0 3px 10px rgba(0,0,0,.35);transition:scale .15s}
@@ -142,8 +196,8 @@ h2{font-size:1.7rem;line-height:1.2;letter-spacing:-.022em;margin:0 0 8px;font-w
 .gh{font-size:1.05rem;margin:26px 0 14px}.finds{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 .find{display:grid;grid-template-columns:190px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;align-self:stretch}.find[hidden]{display:none}
 .find:target{outline:3px solid var(--good);outline-offset:2px}.find.weak:target{outline-color:var(--bad)}
-.find>div:last-child{padding:20px 22px}.crop{position:relative;overflow:hidden;min-height:230px;background:var(--line)}
-.crop img{position:absolute;width:100%;left:0;top:calc(115px - var(--y)*4.11px)}
+.find>div:last-child{padding:20px 22px}.crop span{position:absolute;inset:0;container-type:size}.crop{position:relative;overflow:hidden;min-height:230px;background:var(--line)}
+.crop img{--w:calc(100cqw*var(--z));--h:calc(var(--w)*var(--r));position:absolute;width:var(--w);max-width:none;left:clamp(100cqw - var(--w),50cqw - var(--w)*var(--x)/100,0px);top:min(0px,max(100cqh - var(--h),50cqh - var(--h)*var(--y)/100))}
 .tag{margin:0;font-size:14px;color:var(--mut)}.weak .tag b{color:var(--bad)}.strong .tag b{color:var(--good)}
 .find h3{font-size:1.1rem;line-height:1.3;margin:6px 0 6px}.find p{margin:0}.find h3+p{font-size:15px}.ev{margin:12px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mut)}
 footer{margin-top:64px;color:var(--mut);font-size:14px;max-width:70ch}
@@ -151,8 +205,8 @@ footer{margin-top:64px;color:var(--mut);font-size:14px;max-width:70ch}
 @media(max-width:1000px){.finds{grid-template-columns:1fr}.opps{grid-template-columns:1fr;gap:28px}}
 @media(max-width:700px){.top{padding:8px 16px;gap:12px;flex-wrap:wrap}.top strong{display:none}.top nav{flex:1 1 100%;justify-content:space-between;order:2}.acts{flex:1}.acts button{flex:1;height:44px}
 main{padding:0 16px 56px}section{padding-top:52px}html{scroll-padding-top:120px}.hero{padding-top:32px}
-.journey tbody th{position:sticky;left:0;background:var(--card);z-index:2;width:104px;min-width:104px;padding:18px 8px 18px 14px}.journey tbody th span{display:none}.shot,.none{width:168px}
-.matrix th:first-child{min-width:200px;padding-inline-start:16px}.matrix th,.matrix td{padding:14px 12px}.find{grid-template-columns:1fr}.crop{min-height:200px}.crop img{width:100%;top:calc(100px - var(--y)*7.4px)}.seg button{height:44px}}
+.journey tbody th{position:sticky;left:0;background:var(--card);z-index:2;width:104px;min-width:104px;padding:18px 8px 18px 14px}.journey tbody th span{display:none}.shot,.none{width:168px}.shot.wide{width:280px}
+.matrix th:first-child{min-width:200px;padding-inline-start:16px}.matrix th,.matrix td{padding:14px 12px}.find{grid-template-columns:1fr}.crop{min-height:200px}.seg button{height:44px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 """
 
